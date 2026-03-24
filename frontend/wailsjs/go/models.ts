@@ -1,5 +1,21 @@
 export namespace models {
 	
+	export class AwardEntry {
+	    id: string;
+	    date: string;
+	    name: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AwardEntry(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.date = source["date"];
+	        this.name = source["name"];
+	    }
+	}
 	export class BasicInfo {
 	    name: string;
 	    title: string;
@@ -9,6 +25,14 @@ export namespace models {
 	    website: string;
 	    linkedin: string;
 	    github: string;
+	    age: string;
+	    currentStatus: string;
+	    gender: string;
+	    photo: string;
+	    city: string;
+	    desiredCity: string;
+	    desiredPosition: string;
+	    desiredSalary: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new BasicInfo(source);
@@ -24,12 +48,20 @@ export namespace models {
 	        this.website = source["website"];
 	        this.linkedin = source["linkedin"];
 	        this.github = source["github"];
+	        this.age = source["age"];
+	        this.currentStatus = source["currentStatus"];
+	        this.gender = source["gender"];
+	        this.photo = source["photo"];
+	        this.city = source["city"];
+	        this.desiredCity = source["desiredCity"];
+	        this.desiredPosition = source["desiredPosition"];
+	        this.desiredSalary = source["desiredSalary"];
 	    }
 	}
 	export class CustomSection {
 	    id: string;
 	    title: string;
-	    items: string[];
+	    items: any[];
 	
 	    static createFrom(source: any = {}) {
 	        return new CustomSection(source);
@@ -62,6 +94,74 @@ export namespace models {
 	        this.branchIds = source["branchIds"];
 	    }
 	}
+	export class OtherExperience {
+	    id: string;
+	    name: string;
+	    role: string;
+	    department: string;
+	    city: string;
+	    time: string;
+	    detail: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new OtherExperience(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.role = source["role"];
+	        this.department = source["department"];
+	        this.city = source["city"];
+	        this.time = source["time"];
+	        this.detail = source["detail"];
+	    }
+	}
+	export class PortfolioEntry {
+	    id: string;
+	    name: string;
+	    link: string;
+	    detail: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PortfolioEntry(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.link = source["link"];
+	        this.detail = source["detail"];
+	    }
+	}
+	export class ResearchEntry {
+	    id: string;
+	    name: string;
+	    role: string;
+	    department: string;
+	    city: string;
+	    startDate: string;
+	    endDate: string;
+	    detail: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ResearchEntry(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.role = source["role"];
+	        this.department = source["department"];
+	        this.city = source["city"];
+	        this.startDate = source["startDate"];
+	        this.endDate = source["endDate"];
+	        this.detail = source["detail"];
+	    }
+	}
 	export class SkillGroup {
 	    id: string;
 	    name: string;
@@ -85,6 +185,7 @@ export namespace models {
 	    major: string;
 	    startDate: string;
 	    endDate: string;
+	    campusExperience: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new EducationEntry(source);
@@ -98,12 +199,14 @@ export namespace models {
 	        this.major = source["major"];
 	        this.startDate = source["startDate"];
 	        this.endDate = source["endDate"];
+	        this.campusExperience = source["campusExperience"];
 	    }
 	}
 	export class Project {
 	    id: string;
 	    name: string;
 	    role: string;
+	    projectTime: string;
 	    description: string;
 	    highlights: string[];
 	    techStack: string[];
@@ -118,6 +221,7 @@ export namespace models {
 	        this.id = source["id"];
 	        this.name = source["name"];
 	        this.role = source["role"];
+	        this.projectTime = source["projectTime"];
 	        this.description = source["description"];
 	        this.highlights = source["highlights"];
 	        this.techStack = source["techStack"];
@@ -155,6 +259,10 @@ export namespace models {
 	    projects: Project[];
 	    education: EducationEntry[];
 	    skills: SkillGroup[];
+	    researches: ResearchEntry[];
+	    awards: AwardEntry[];
+	    portfolios: PortfolioEntry[];
+	    otherExperiences: OtherExperience[];
 	    customSections: CustomSection[];
 	
 	    static createFrom(source: any = {}) {
@@ -169,6 +277,10 @@ export namespace models {
 	        this.projects = this.convertValues(source["projects"], Project);
 	        this.education = this.convertValues(source["education"], EducationEntry);
 	        this.skills = this.convertValues(source["skills"], SkillGroup);
+	        this.researches = this.convertValues(source["researches"], ResearchEntry);
+	        this.awards = this.convertValues(source["awards"], AwardEntry);
+	        this.portfolios = this.convertValues(source["portfolios"], PortfolioEntry);
+	        this.otherExperiences = this.convertValues(source["otherExperiences"], OtherExperience);
 	        this.customSections = this.convertValues(source["customSections"], CustomSection);
 	    }
 	
@@ -456,6 +568,9 @@ export namespace models {
 		    return a;
 		}
 	}
+	
+	
+	
 	
 	
 	

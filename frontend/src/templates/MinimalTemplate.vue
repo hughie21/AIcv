@@ -1,50 +1,129 @@
 <script setup>
+import { computed } from 'vue'
+import { formatDateRange, formatDateText, getContactItems, getOtherItems } from '../utils/resumeDisplay'
+
 const props = defineProps({
-  resume: { type: Object, required: true }
+  resume: { type: Object, required: true },
+  styleOptions: { type: Object, default: () => ({}) }
 })
+
+const contactItems = computed(() => getContactItems(props.resume.basicInfo, props.styleOptions.infoStyle));
+const otherItems = computed(() => getOtherItems(props.resume.basicInfo, props.styleOptions.infoStyle));
+const sections = computed(() => {
+  const map = {
+    basicInfo: null,
+    summary: { id: 'summary', title: '个人总结', items: props.resume.summary ? [props.resume.summary] : [] },
+    education: { id: 'education', title: '教育经历', items: props.resume.education || [] },
+    experiences: { id: 'experiences', title: '工作经历', items: props.resume.experiences || [] },
+    projects: { id: 'projects', title: '项目经历', items: props.resume.projects || [] },
+    researches: { id: 'researches', title: '研究经历', items: props.resume.researches || [] },
+    awards: { id: 'awards', title: '荣誉奖项', items: props.resume.awards || [] },
+    portfolios: { id: 'portfolios', title: '作品集', items: props.resume.portfolios || [] },
+    otherExperiences: { id: 'otherExperiences', title: '其他经历', items: props.resume.otherExperiences || [] }
+  }
+  return (props.resume.orderedModules || []).map((item) => map[item.id]).filter((item) => item?.items?.length)
+})
+
+console.log(props.resume.basicInfo)
 </script>
 
 <template>
-  <div class="resume-template minimal-template">
-    <header class="resume-header">
-      <h1>{{ resume.basicInfo.name || '你的名字' }}</h1>
-      <p>{{ resume.basicInfo.title }}</p>
-      <div class="contact-line">
-        <span>{{ resume.basicInfo.email }}</span>
-        <span>{{ resume.basicInfo.phone }}</span>
-        <span>{{ resume.basicInfo.location }}</span>
+  <div class="resume-template minimal-template" :class="[`heading-${styleOptions.headingStyle || 'bar'}`, `date-${styleOptions.dateAlign || 'right'}`]">
+    <header class="resume-header" v-if="resume.basicInfo.name || contactItems.length || resume.basicInfo.desiredPosition">
+      <h1 v-if="resume.basicInfo.name" style="text-align: center;">{{ resume.basicInfo.name }}</h1>
+      <p v-if="resume.basicInfo.desiredPosition" class="role" style="text-align: center;">{{ resume.basicInfo.desiredPosition }}</p>
+      <div v-if="contactItems.length" class="contact-line contact-line--wrap" style="display: flex;justify-content: center;">
+        <span v-for="item in contactItems" :key="item.key" class="contact-item">
+          <svg v-if="styleOptions.infoStyle === 'icon' && item.icon" class="contact-icon" :viewBox="item.viewBox || '0 0 24 24'">
+            <path :d="item.icon" />
+          </svg>
+          <span v-if="styleOptions.infoStyle === 'text' && item.label" class="contact-label">
+            {{ item.label }}：
+          </span>
+          <span class="contact-value">{{ item.value }}</span>
+        </span>
+      </div>
+      <div v-if="otherItems.length" class="contact-line contact-line--wrap" style="display: flex;justify-content: center;">
+        <span v-for="item in otherItems" :key="item.key" class="contact-item">
+          <svg v-if="styleOptions.infoStyle === 'icon' && item.icon" class="contact-icon" :viewBox="item.viewBox || '0 0 24 24'">
+            <path :d="item.icon" />
+          </svg>
+          <span v-if="styleOptions.infoStyle === 'text' && item.label" class="contact-label">
+            {{ item.label }}：
+          </span>
+          <span class="contact-value">{{ item.value }}</span>
+        </span>
       </div>
     </header>
 
-    <section>
-      <h2>个人总结</h2>
-      <p>{{ resume.summary }}</p>
-    </section>
+    <section v-for="section in sections" :key="section.id" class="resume-section">
+      <h2>{{ section.title }}</h2>
 
-    <section>
-      <h2>工作经历</h2>
-      <article v-for="item in resume.experiences" :key="item.id" class="resume-entry">
+      <p v-if="section.id === 'summary'">{{ section.items[0] }}</p>
+
+      <article v-else-if="section.id === 'education'" v-for="item in section.items" :key="item.id" class="resume-entry">
         <div class="resume-entry-header">
-          <strong>{{ item.role }} / {{ item.company }}</strong>
-          <span>{{ item.startDate }} - {{ item.endDate }}</span>
+          <strong>{{ [item.school, item.major].filter(Boolean).join(' · ') }}</strong>
+          <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
         </div>
-        <ul>
+        <p v-if="item.degree">{{ item.degree }}</p>
+        <p v-if="item.campusExperience">{{ item.campusExperience }}</p>
+      </article>
+
+      <article v-else-if="section.id === 'experiences'" v-for="item in section.items" :key="item.id + '_experiences'" class="resume-entry">
+        <div class="resume-entry-header">
+          <strong>{{ [item.role, item.company].filter(Boolean).join(' / ') }}</strong>
+          <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
+        </div>
+        <p v-if="item.location" class="muted-text">{{ item.location }}</p>
+        <ul v-if="item.achievements?.length">
           <li v-for="point in item.achievements" :key="point">{{ point }}</li>
         </ul>
       </article>
-    </section>
 
-    <section>
-      <h2>项目经历</h2>
-      <article v-for="item in resume.projects" :key="item.id" class="resume-entry">
+      <article v-else-if="section.id === 'projects'" v-for="item in section.items" :key="item.id + '_projects'" class="resume-entry">
         <div class="resume-entry-header">
-          <strong>{{ item.name }}</strong>
-          <span>{{ item.role }}</span>
+          <strong>{{ [item.name, item.role].filter(Boolean).join(' / ') }}</strong>
+          <span>{{ item.projectTime || '' }}</span>
         </div>
-        <p>{{ item.description }}</p>
-        <ul>
+        <p v-if="item.description">{{ item.description }}</p>
+        <p v-if="item.link" class="muted-text">{{ item.link }}</p>
+        <ul v-if="item.highlights?.length">
           <li v-for="point in item.highlights" :key="point">{{ point }}</li>
         </ul>
+      </article>
+
+      <article v-else-if="section.id === 'researches'" v-for="item in section.items" :key="item.id + '_researches'" class="resume-entry">
+        <div class="resume-entry-header">
+          <strong>{{ [item.name, item.role].filter(Boolean).join(' / ') }}</strong>
+          <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
+        </div>
+        <p v-if="[item.department, item.city].filter(Boolean).length" class="muted-text">{{ [item.department, item.city].filter(Boolean).join(' · ') }}</p>
+        <p v-if="item.detail">{{ item.detail }}</p>
+      </article>
+
+      <article v-else-if="section.id === 'awards'" v-for="item in section.items" :key="item.id + '_awards'" class="resume-entry resume-entry--tight">
+        <div class="resume-entry-header">
+          <strong>{{ item.name }}</strong>
+          <span>{{ formatDateText(item.date, styleOptions.dateFormat) }}</span>
+        </div>
+      </article>
+
+      <article v-else-if="section.id === 'portfolios'" v-for="item in section.items" :key="item.id + '_portfolios'" class="resume-entry">
+        <div class="resume-entry-header">
+          <strong>{{ item.name }}</strong>
+          <span v-if="item.link">{{ item.link }}</span>
+        </div>
+        <p v-if="item.detail">{{ item.detail }}</p>
+      </article>
+
+      <article v-else-if="section.id === 'otherExperiences'" v-for="item in section.items" :key="item.id + '_otherExperiences'" class="resume-entry">
+        <div class="resume-entry-header">
+          <strong>{{ [item.name, item.role].filter(Boolean).join(' / ') }}</strong>
+          <span>{{ item.time }}</span>
+        </div>
+        <p v-if="[item.department, item.city].filter(Boolean).length" class="muted-text">{{ [item.department, item.city].filter(Boolean).join(' · ') }}</p>
+        <p v-if="item.detail">{{ item.detail }}</p>
       </article>
     </section>
   </div>

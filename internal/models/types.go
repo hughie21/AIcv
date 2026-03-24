@@ -1,24 +1,36 @@
 package models
 
 type ResumeContent struct {
-	BasicInfo      BasicInfo        `json:"basicInfo"`
-	Summary        string           `json:"summary"`
-	Experiences    []Experience     `json:"experiences"`
-	Projects       []Project        `json:"projects"`
-	Education      []EducationEntry `json:"education"`
-	Skills         []SkillGroup     `json:"skills"`
-	CustomSections []CustomSection  `json:"customSections"`
+	BasicInfo        BasicInfo         `json:"basicInfo"`
+	Summary          string            `json:"summary"`
+	Experiences      []Experience      `json:"experiences"`
+	Projects         []Project         `json:"projects"`
+	Education        []EducationEntry  `json:"education"`
+	Skills           []SkillGroup      `json:"skills"`
+	Researches       []ResearchEntry   `json:"researches"`
+	Awards           []AwardEntry      `json:"awards"`
+	Portfolios       []PortfolioEntry  `json:"portfolios"`
+	OtherExperiences []OtherExperience `json:"otherExperiences"`
+	CustomSections   []CustomSection   `json:"customSections"`
 }
 
 type BasicInfo struct {
-	Name     string `json:"name"`
-	Title    string `json:"title"`
-	Email    string `json:"email"`
-	Phone    string `json:"phone"`
-	Location string `json:"location"`
-	Website  string `json:"website"`
-	LinkedIn string `json:"linkedin"`
-	Github   string `json:"github"`
+	Name            string `json:"name"`
+	Title           string `json:"title"`
+	Email           string `json:"email"`
+	Phone           string `json:"phone"`
+	Location        string `json:"location"`
+	Website         string `json:"website"`
+	LinkedIn        string `json:"linkedin"`
+	Github          string `json:"github"`
+	Age             string `json:"age"`
+	CurrentStatus   string `json:"currentStatus"`
+	Gender          string `json:"gender"`
+	Photo           string `json:"photo"`
+	City            string `json:"city"`
+	DesiredCity     string `json:"desiredCity"`
+	DesiredPosition string `json:"desiredPosition"`
+	DesiredSalary   string `json:"desiredSalary"`
 }
 
 type Experience struct {
@@ -35,6 +47,7 @@ type Project struct {
 	ID          string   `json:"id"`
 	Name        string   `json:"name"`
 	Role        string   `json:"role"`
+	ProjectTime string   `json:"projectTime"`
 	Description string   `json:"description"`
 	Highlights  []string `json:"highlights"`
 	TechStack   []string `json:"techStack"`
@@ -42,12 +55,47 @@ type Project struct {
 }
 
 type EducationEntry struct {
+	ID               string `json:"id"`
+	School           string `json:"school"`
+	Degree           string `json:"degree"`
+	Major            string `json:"major"`
+	StartDate        string `json:"startDate"`
+	EndDate          string `json:"endDate"`
+	CampusExperience string `json:"campusExperience"`
+}
+
+type ResearchEntry struct {
 	ID        string `json:"id"`
-	School    string `json:"school"`
-	Degree    string `json:"degree"`
-	Major     string `json:"major"`
+	Name      string `json:"name"`
+	Role      string `json:"role"`
+	Department string `json:"department"`
+	City      string `json:"city"`
 	StartDate string `json:"startDate"`
 	EndDate   string `json:"endDate"`
+	Detail    string `json:"detail"`
+}
+
+type AwardEntry struct {
+	ID   string `json:"id"`
+	Date string `json:"date"`
+	Name string `json:"name"`
+}
+
+type PortfolioEntry struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Link   string `json:"link"`
+	Detail string `json:"detail"`
+}
+
+type OtherExperience struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Role       string `json:"role"`
+	Department string `json:"department"`
+	City       string `json:"city"`
+	Time       string `json:"time"`
+	Detail     string `json:"detail"`
 }
 
 type SkillGroup struct {
@@ -59,7 +107,7 @@ type SkillGroup struct {
 type CustomSection struct {
 	ID    string   `json:"id"`
 	Title string   `json:"title"`
-	Items []string `json:"items"`
+	Items []any    `json:"items"`
 }
 
 type DocumentMeta struct {

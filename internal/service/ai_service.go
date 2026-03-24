@@ -74,7 +74,7 @@ func (s *AIService) Generate(input models.GenerateResumeInput) models.ResumeCont
 		CustomSections: []models.CustomSection{{
 			ID:    "ai-custom-1",
 			Title: "JD 关键词",
-			Items: []string{truncate(input.JD, 120), truncate(input.Experience, 120), defaultTone(input.Tone)},
+			Items: []any{truncate(input.JD, 120), truncate(input.Experience, 120), defaultTone(input.Tone)},
 		}},
 	}
 }

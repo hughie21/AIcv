@@ -1,21 +1,32 @@
 import { computed, reactive, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { appApi } from '../api/wails'
 import { templateOptions } from '../constants/templates'
+import { createDefaultModuleConfig } from '../constants/modules'
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
+}
+
+function createCustomSection(title, items = []) {
+  return { id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, title, items }
 }
 
 function createEmptyContent() {
   return {
     basicInfo: {
       name: '',
-      title: '',
-      email: '',
       phone: '',
-      location: '',
+      email: '',
+      age: '',
+      currentStatus: '',
+      gender: '',
+      photo: '',
+      city: '',
+      desiredCity: '',
+      desiredPosition: '',
+      desiredSalary: '',
       website: '',
       linkedin: '',
       github: ''
@@ -24,8 +35,70 @@ function createEmptyContent() {
     experiences: [],
     projects: [],
     education: [],
-    skills: [],
-    customSections: []
+    researches: [],
+    awards: [],
+    portfolios: [],
+    otherExperiences: [],
+    customSections: [
+      createCustomSection('研究经历'),
+      createCustomSection('荣誉奖项'),
+      createCustomSection('作品集'),
+      createCustomSection('其他经历')
+    ]
+  }
+}
+
+function syncExtendedCollections(content) {
+  const next = clone(content || createEmptyContent())
+  next.basicInfo = {
+    name: '',
+    phone: '',
+    email: '',
+    age: '',
+    currentStatus: '',
+    gender: '',
+    photo: '',
+    city: '',
+    desiredCity: '',
+    desiredPosition: '',
+    desiredSalary: '',
+    website: '',
+    linkedin: '',
+    github: '',
+    ...(next.basicInfo || {}),
+    city: next.basicInfo?.city ?? next.basicInfo?.location ?? '',
+    desiredPosition: next.basicInfo?.desiredPosition ?? next.basicInfo?.title ?? ''
+  }
+
+  const customSections = Array.isArray(next.customSections) ? next.customSections : []
+  const findSection = (title) => customSections.find((item) => item.title === title)
+  next.researches = Array.isArray(next.researches) ? next.researches : clone(findSection('研究经历')?.items || [])
+  next.awards = Array.isArray(next.awards) ? next.awards : clone(findSection('荣誉奖项')?.items || [])
+  next.portfolios = Array.isArray(next.portfolios) ? next.portfolios : clone(findSection('作品集')?.items || [])
+  next.otherExperiences = Array.isArray(next.otherExperiences) ? next.otherExperiences : clone(findSection('其他经历')?.items || [])
+
+  next.customSections = [
+    createCustomSection('研究经历', clone(next.researches || [])),
+    createCustomSection('荣誉奖项', clone(next.awards || [])),
+    createCustomSection('作品集', clone(next.portfolios || [])),
+    createCustomSection('其他经历', clone(next.otherExperiences || []))
+  ]
+
+  return next
+}
+
+function createDefaultStyleOptions() {
+  return {
+    onePageMode: false,
+    moduleGap: 18,
+    lineHeight: 1.6,
+    pageMargin: 24,
+    infoStyle: 'text',
+    themeColor: '#2563eb',
+    headingStyle: 'bar',
+    dateFormat: 'ym',
+    dateAlign: 'right',
+    fontSize: 14
   }
 }
 
@@ -39,11 +112,59 @@ export const useAppStore = defineStore('app', () => {
   const selectedTemplate = ref('minimal')
   const exportOptions = reactive({ pageSize: 'A4', margin: '16mm', scale: 1 })
   const ui = reactive({ loading: false, saving: false, generating: false, exporting: false })
-  const editorDraft = ref(createEmptyContent())
+  const editorDraft = ref(syncExtendedCollections(createEmptyContent()))
+  const lastSavedDraft = ref(JSON.stringify(editorDraft.value))
+  const currentPage = ref('documents')
+  const documentSearchQuery = ref('')
+  const editorActiveModuleTab = ref('basicInfo')
+  const editorRightTab = ref('preview')
+  const moduleConfig = ref(createDefaultModuleConfig())
+  const aiSettings = reactive({ jobTitle: '', jd: '', tone: '专业、简洁、结果导向', experience: '', autoSave: false, appearance: 'dark' })
+  const resumeStyleOptions = reactive(createDefaultStyleOptions())
 
   const activeDocument = computed(() => documents.value.find((item) => item.id === activeDocumentId.value) || null)
   const activeBranch = computed(() => branches.value.find((item) => item.id === activeBranchId.value) || null)
   const branchSnapshots = computed(() => snapshots.value.filter((item) => item.branchId === activeBranchId.value).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)))
+  const filteredDocuments = computed(() => {
+    const keyword = documentSearchQuery.value.trim().toLowerCase()
+    if (!keyword) return documents.value
+    return documents.value.filter((item) => item.name?.toLowerCase().includes(keyword))
+  })
+  const visibleModules = computed(() => [...moduleConfig.value].filter((item) => item.visible !== false).sort((a, b) => a.order - b.order))
+
+  function resetModuleConfig() {
+    moduleConfig.value = createDefaultModuleConfig()
+  }
+
+  function syncDraftBaseline(content) {
+    const normalized = syncExtendedCollections(content || createEmptyContent())
+    editorDraft.value = normalized
+    lastSavedDraft.value = JSON.stringify(normalized)
+  }
+
+  function isDraftDirty() {
+    return JSON.stringify(syncExtendedCollections(editorDraft.value)) !== lastSavedDraft.value
+  }
+
+  async function confirmDiscardOrSaveDraft() {
+    if (!activeDocumentId.value || !activeBranchId.value || !isDraftDirty()) return true
+    try {
+      await ElMessageBox.confirm('当前有未保存的修改，是否先保存？', '未保存的修改', {
+        distinguishCancelAndClose: true,
+        confirmButtonText: '保存后继续',
+        cancelButtonText: '直接切换',
+        closeOnClickModal: false,
+        closeOnPressEscape: false,
+        type: 'warning'
+      })
+      await saveCurrentSnapshot('manual')
+      return true
+    } catch (error) {
+      if (error === 'cancel') return true
+      return false
+    }
+  }
+
 
   function applyPayload(payload) {
     if (!payload) return
@@ -57,7 +178,8 @@ export const useAppStore = defineStore('app', () => {
     branches.value = payload.branches || []
     snapshots.value = payload.snapshots || []
     activeBranchId.value = payload.currentBranch?.id || payload.branches?.[0]?.id || ''
-    editorDraft.value = clone(payload.content || createEmptyContent())
+    syncDraftBaseline(payload.content || createEmptyContent())
+    if (payload.currentBranch?.id) currentPage.value = currentPage.value
   }
 
   async function initialize() {
@@ -80,10 +202,14 @@ export const useAppStore = defineStore('app', () => {
   async function createDocument(name) {
     const payload = await appApi.createDocument(name)
     applyPayload(payload)
+    currentPage.value = 'documents'
     ElMessage.success('已创建文档')
   }
 
   async function openDocument(documentId) {
+    if (!documentId || documentId === activeDocumentId.value) return
+    const canProceed = await confirmDiscardOrSaveDraft()
+    if (!canProceed) return
     const payload = await appApi.getDocument(documentId)
     applyPayload(payload)
   }
@@ -112,19 +238,33 @@ export const useAppStore = defineStore('app', () => {
   async function duplicateDocument(documentId, newName) {
     const payload = await appApi.duplicateDocument(documentId, newName)
     applyPayload(payload)
+    currentPage.value = 'documents'
     ElMessage.success('文档已复制')
   }
 
   async function createBranch(name) {
     if (!activeDocumentId.value) return
+    const canProceed = await confirmDiscardOrSaveDraft()
+    if (!canProceed) return
     const branch = await appApi.createBranch(activeDocumentId.value, activeBranch.value?.headSnapshotId || '', name)
     branches.value.push(branch)
     activeBranchId.value = branch.id
     ElMessage.success('分支已创建')
   }
 
-  async function switchToBranch(branchId) {
+  async function deleteBranch(branchId) {
     if (!activeDocumentId.value) return
+    await appApi.deleteBranch(activeDocumentId.value, branchId)
+    branches.value = branches.value.filter((item) => item.id !== branchId)
+    if (activeBranchId.value === branchId) {
+      activeBranchId.value = branches.value[0]?.id || ''
+    }
+  }
+
+  async function switchToBranch(branchId) {
+    if (!activeDocumentId.value || !branchId || branchId === activeBranchId.value) return
+    const canProceed = await confirmDiscardOrSaveDraft()
+    if (!canProceed) return
     const payload = await appApi.switchBranch(activeDocumentId.value, branchId)
     applyPayload(payload)
   }
@@ -133,16 +273,18 @@ export const useAppStore = defineStore('app', () => {
     if (!activeDocumentId.value || !activeBranchId.value) return
     ui.saving = true
     try {
+      const content = syncExtendedCollections(editorDraft.value)
       const snapshot = await appApi.saveSnapshot({
         documentId: activeDocumentId.value,
         branchId: activeBranchId.value,
         source,
         templateId: selectedTemplate.value,
-        content: clone(editorDraft.value)
+        content: clone(content)
       })
       snapshots.value.unshift(snapshot)
       const branch = branches.value.find((item) => item.id === activeBranchId.value)
       if (branch) branch.headSnapshotId = snapshot.id
+      syncDraftBaseline(content)
       ElMessage.success('已保存快照')
     } finally {
       ui.saving = false
@@ -156,10 +298,17 @@ export const useAppStore = defineStore('app', () => {
     ElMessage.success('已回退到所选版本')
   }
 
-  async function generateResume(form) {
+  async function revertToLastSnapshot() {
+    const target = branchSnapshots.value[0]
+    if (!target) return
+    await restoreSnapshot(target.id)
+  }
+
+  async function generateResume(form = aiSettings) {
     if (!activeDocumentId.value || !activeBranchId.value) return
     ui.generating = true
     try {
+      Object.assign(aiSettings, form)
       const result = await appApi.generateResume({
         documentId: activeDocumentId.value,
         branchId: activeBranchId.value,
@@ -167,8 +316,10 @@ export const useAppStore = defineStore('app', () => {
         ...form,
         candidate: clone(editorDraft.value.basicInfo)
       })
-      editorDraft.value = clone(result.content)
+      syncDraftBaseline(result.content)
       snapshots.value.unshift(result.snapshot)
+      const branch = branches.value.find((item) => item.id === activeBranchId.value)
+      if (branch) branch.headSnapshotId = result.snapshot.id
       ElMessage.success('AI 已生成首版内容')
     } finally {
       ui.generating = false
@@ -194,6 +345,68 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
+  async function exportCurrentDocument(getHtml) {
+    const html = typeof getHtml === 'function' ? await getHtml() : getHtml
+    return exportResume(html || '')
+  }
+
+  async function goToEditorPage(documentId) {
+    if (documentId && documentId !== activeDocumentId.value) {
+      await openDocument(documentId)
+    }
+    currentPage.value = 'editor'
+  }
+
+  function goToDocumentsPage() {
+    currentPage.value = 'documents'
+  }
+
+  function setDocumentSearchQuery(value) {
+    documentSearchQuery.value = value
+  }
+
+  function setEditorModuleTab(value) {
+    editorActiveModuleTab.value = value
+  }
+
+  function setEditorRightTab(value) {
+    editorRightTab.value = value
+  }
+
+  function updateResumeStyleOptions(patch) {
+    Object.assign(resumeStyleOptions, patch || {})
+  }
+
+  function updateAiSettings(patch) {
+    Object.assign(aiSettings, patch || {})
+  }
+
+  function renameModule(id, label) {
+    const module = moduleConfig.value.find((item) => item.id === id)
+    if (module && label?.trim()) module.label = label.trim()
+  }
+
+  function toggleModuleVisibility(id) {
+    const module = moduleConfig.value.find((item) => item.id === id)
+    if (!module || module.removable === false) return
+    module.visible = !module.visible
+    if (!visibleModules.value.some((item) => item.id === editorActiveModuleTab.value)) {
+      editorActiveModuleTab.value = visibleModules.value[0]?.id || 'basicInfo'
+    }
+  }
+
+  function moveModule(id, direction) {
+    const sorted = [...moduleConfig.value].sort((a, b) => a.order - b.order)
+    const index = sorted.findIndex((item) => item.id === id)
+    if (index === -1) return
+    const targetIndex = direction === 'up' ? index - 1 : index + 1
+    if (targetIndex < 0 || targetIndex >= sorted.length) return
+    const currentOrder = sorted[index].order
+    sorted[index].order = sorted[targetIndex].order
+    sorted[targetIndex].order = currentOrder
+    moduleConfig.value = sorted.sort((a, b) => a.order - b.order)
+  }
+
   return {
     documents,
     branches,
@@ -205,9 +418,19 @@ export const useAppStore = defineStore('app', () => {
     exportOptions,
     ui,
     editorDraft,
+    currentPage,
+    documentSearchQuery,
+    editorActiveModuleTab,
+    editorRightTab,
+    moduleConfig,
+    resumeStyleOptions,
+    aiSettings,
     activeDocument,
+    isDraftDirty,
     activeBranch,
     branchSnapshots,
+    filteredDocuments,
+    visibleModules,
     initialize,
     createDocument,
     openDocument,
@@ -215,10 +438,24 @@ export const useAppStore = defineStore('app', () => {
     deleteDocument,
     duplicateDocument,
     createBranch,
+    deleteBranch,
     switchToBranch,
     saveCurrentSnapshot,
     restoreSnapshot,
+    revertToLastSnapshot,
     generateResume,
-    exportResume
+    exportResume,
+    exportCurrentDocument,
+    goToDocumentsPage,
+    goToEditorPage,
+    setDocumentSearchQuery,
+    setEditorModuleTab,
+    setEditorRightTab,
+    updateResumeStyleOptions,
+    updateAiSettings,
+    resetModuleConfig,
+    renameModule,
+    toggleModuleVisibility,
+    moveModule
   }
 })

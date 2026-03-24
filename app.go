@@ -70,6 +70,10 @@ func (a *App) CreateBranch(documentID string, fromSnapshotID string, name string
 	return a.branchService.CreateBranch(documentID, fromSnapshotID, name)
 }
 
+func (a *App) DeleteBranch(documentID string, branchID string) error {
+	return a.branchService.DeleteBranch(documentID, branchID)
+}
+
 func (a *App) SwitchBranch(documentID string, branchID string) (models.DocumentPayload, error) {
 	return a.branchService.SwitchBranch(documentID, branchID)
 }

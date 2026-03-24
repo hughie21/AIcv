@@ -140,6 +140,13 @@ func (s *FilesystemStore) SaveBranch(branch models.ResumeBranch) error {
 	return s.writeJSON(s.branchPath(branch.DocumentID, branch.ID), branch)
 }
 
+func (s *FilesystemStore) DeleteBranch(documentID, branchID string) error {
+	if err := os.Remove(s.branchPath(documentID, branchID)); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *FilesystemStore) GetBranch(documentID, branchID string) (models.ResumeBranch, error) {
 	var branch models.ResumeBranch
 	if err := s.readJSON(s.branchPath(documentID, branchID), &branch); err != nil {
@@ -165,6 +172,10 @@ func (s *FilesystemStore) SaveSnapshot(snapshot models.Snapshot) error {
 		return err
 	}
 	return s.writeJSON(s.snapshotPath(snapshot.DocumentID, snapshot.ID), snapshot)
+}
+
+func (s *FilesystemStore) DeleteSnapshot(documentID, snapshotID string) error {
+	return os.Remove(s.snapshotPath(documentID, snapshotID))
 }
 
 func (s *FilesystemStore) GetSnapshot(documentID, snapshotID string) (models.Snapshot, error) {

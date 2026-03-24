@@ -1,11 +1,15 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
 
 const props = defineProps({
-  loading: { type: Boolean, default: false }
+  loading: { type: Boolean, default: false },
+  settings: {
+    type: Object,
+    default: () => ({ jobTitle: '', jd: '', tone: '专业、简洁、结果导向', experience: '' })
+  }
 })
 
-const emit = defineEmits(['submit'])
+const emit = defineEmits(['submit', 'update:settings'])
 
 const form = reactive({
   jobTitle: '',
@@ -14,13 +18,27 @@ const form = reactive({
   experience: ''
 })
 
+watch(
+  () => props.settings,
+  (value) => {
+    Object.assign(form, value || {})
+  },
+  { immediate: true, deep: true }
+)
+
+watch(
+  form,
+  (value) => emit('update:settings', { ...value }),
+  { deep: true }
+)
+
 function submit() {
   emit('submit', { ...form })
 }
 </script>
 
 <template>
-  <div class="subpanel">
+  <div class="subpanel ai-settings-panel">
     <div class="subpanel-header">
       <h3>AI 生成输入</h3>
       <el-button type="primary" :loading="loading" @click="submit">生成首版内容</el-button>

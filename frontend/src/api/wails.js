@@ -15,6 +15,7 @@ export const appApi = {
   duplicateDocument: (id, newName) => callApp('DuplicateDocument', id, newName),
   listBranches: (documentId) => callApp('ListBranches', documentId),
   createBranch: (documentId, fromSnapshotId, name) => callApp('CreateBranch', documentId, fromSnapshotId, name),
+  deleteBranch: (documentId, branchId) => callApp('DeleteBranch', documentId, branchId),
   switchBranch: (documentId, branchId) => callApp('SwitchBranch', documentId, branchId),
   listSnapshots: (documentId, branchId) => callApp('ListSnapshots', documentId, branchId),
   saveSnapshot: (payload) => callApp('SaveSnapshot', payload),

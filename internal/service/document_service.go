@@ -170,7 +170,7 @@ func defaultResumeContent(name string) models.ResumeContent {
 		CustomSections: []models.CustomSection{{
 			ID:    uuid.NewString(),
 			Title: "证书 / 其他",
-			Items: []string{"可在此补充证书、获奖、开源经历等"},
+			Items: []any{"可在此补充证书、获奖、开源经历等"},
 		}},
 	}
 }

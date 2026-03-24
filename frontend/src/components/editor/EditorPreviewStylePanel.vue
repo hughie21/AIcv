@@ -1,0 +1,165 @@
+<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import ResumePreview from '../preview/ResumePreview.vue'
+
+const props = defineProps({
+  resume: { type: Object, required: true },
+  selectedTemplate: { type: String, default: 'minimal' },
+  styleOptions: { type: Object, required: true },
+  templates: { type: Array, default: () => [] },
+  rightTab: { type: String, default: 'preview' }
+})
+
+const emit = defineEmits(['change-right-tab', 'change-template', 'update-style'])
+const host = ref(null)
+const page = ref(null)
+const showOverflowDivider = ref(false)
+let resizeObserver = null
+
+const panelStyle = computed(() => ({
+  '--resume-theme-color': props.styleOptions.themeColor,
+  '--resume-font-size': `${props.styleOptions.fontSize}px`,
+  '--resume-line-height': props.styleOptions.lineHeight,
+  '--resume-section-gap': `${props.styleOptions.moduleGap}px`,
+  '--resume-page-padding': `${props.styleOptions.pageMargin}px`
+}))
+
+function updateStyle(patch) {
+  emit('update-style', patch)
+}
+
+function getHtml() {
+  return host.value?.innerHTML || ''
+}
+
+async function updateOverflowState() {
+  await nextTick()
+  showOverflowDivider.value = (page.value?.scrollHeight || 0) > (page.value?.clientHeight || 0) + 1
+}
+
+onMounted(() => {
+  updateOverflowState()
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => updateOverflowState())
+    if (page.value) resizeObserver.observe(page.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+})
+
+watch(
+  () => [props.resume, props.selectedTemplate, props.styleOptions, props.rightTab],
+  () => updateOverflowState(),
+  { deep: true }
+)
+
+defineExpose({ getHtml })
+</script>
+
+<template>
+  <section class="editor-preview-panel card-surface">
+    <div class="editor-preview-panel__header">
+      <div class="editor-preview-panel__tabs">
+        <el-button :type="rightTab === 'preview' ? 'primary' : 'default'" plain @click="emit('change-right-tab', 'preview')">预览</el-button>
+        <el-button :type="rightTab === 'style' ? 'primary' : 'default'" plain @click="emit('change-right-tab', 'style')">样式</el-button>
+      </div>
+      <div class="editor-preview-panel__quick-actions">
+        <el-switch
+          :model-value="styleOptions.onePageMode"
+          inline-prompt
+          active-text="智能一页"
+          inactive-text="常规"
+          @change="updateStyle({ onePageMode: $event })"
+        />
+      </div>
+    </div>
+
+    <div class="style-toolbar">
+      <div class="style-toolbar__group">
+        <span class="style-toolbar__label">信息样式</span>
+        <el-segmented
+          :model-value="styleOptions.infoStyle"
+          :options="[
+            { label: '文字', value: 'text' },
+            { label: '图标', value: 'icon' },
+            { label: '简约', value: 'plain' }
+          ]"
+          @change="updateStyle({ infoStyle: $event })"
+        />
+      </div>
+      <div class="style-toolbar__group">
+        <span class="style-toolbar__label">更换模板</span>
+        <el-select :model-value="selectedTemplate" style="width: 150px" @change="emit('change-template', $event)">
+          <el-option v-for="item in templates" :key="item.id" :label="item.name" :value="item.id" />
+        </el-select>
+      </div>
+      <div class="style-toolbar__group style-toolbar__group--small">
+        <span class="style-toolbar__label">字体大小</span>
+        <el-select :model-value="styleOptions.fontSize" style="width: 110px" @change="updateStyle({ fontSize: $event })">
+          <el-option v-for="size in [12, 13, 14, 15, 16]" :key="size" :label="`${size}px`" :value="size" />
+        </el-select>
+      </div>
+    </div>
+
+    <div v-if="rightTab === 'style'" class="style-controls-grid">
+      <div class="style-control-block">
+        <div class="style-control-block__title">间距调整</div>
+        <el-form-item label="模块上下间距">
+          <el-slider :model-value="styleOptions.moduleGap" :min="8" :max="32" @update:model-value="updateStyle({ moduleGap: $event })" />
+        </el-form-item>
+        <el-form-item label="行间距">
+          <el-slider :model-value="styleOptions.lineHeight" :min="1.1" :max="2" :step="0.1" @update:model-value="updateStyle({ lineHeight: $event })" />
+        </el-form-item>
+        <el-form-item label="页边距">
+          <el-slider :model-value="styleOptions.pageMargin" :min="12" :max="40" @update:model-value="updateStyle({ pageMargin: $event })" />
+        </el-form-item>
+      </div>
+
+      <div class="style-control-block">
+        <div class="style-control-block__title">模板样式</div>
+        <el-form-item label="主题颜色">
+          <el-color-picker :model-value="styleOptions.themeColor" @change="updateStyle({ themeColor: $event })" />
+        </el-form-item>
+        <el-form-item label="标题样式">
+          <el-select :model-value="styleOptions.headingStyle" @change="updateStyle({ headingStyle: $event })">
+            <el-option label="色条" value="bar" />
+            <el-option label="下划线" value="underline" />
+            <el-option label="纯文字" value="plain" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="日期格式">
+          <el-select :model-value="styleOptions.dateFormat" @change="updateStyle({ dateFormat: $event })">
+            <el-option label="2025.03" value="ym" />
+            <el-option label="2025/03" value="slash" />
+            <el-option label="2025年03月" value="cn" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="日期位置">
+          <el-segmented
+            :model-value="styleOptions.dateAlign"
+            :options="[
+              { label: '居左', value: 'left' },
+              { label: '居右', value: 'right' }
+            ]"
+            @change="updateStyle({ dateAlign: $event })"
+          />
+        </el-form-item>
+      </div>
+    </div>
+
+    <div class="preview-host" :style="panelStyle">
+      <div class="a4-preview-frame">
+        <div ref="host" class="a4-preview-page" :class="{ 'is-compact': styleOptions.onePageMode }">
+          <div ref="page" class="a4-preview-page__content">
+            <ResumePreview :resume="resume" :selected-template="selectedTemplate" :style-options="styleOptions" />
+          </div>
+          <!-- <div v-if="showOverflowDivider" class="a4-overflow-divider">
+            <span>超出 A4 一页范围</span>
+          </div> -->
+        </div>
+      </div>
+    </div>
+  </section>
+</template>

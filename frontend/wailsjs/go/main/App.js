@@ -10,6 +10,10 @@ export function CreateDocument(arg1) {
   return window['go']['main']['App']['CreateDocument'](arg1);
 }
 
+export function DeleteBranch(arg1, arg2) {
+  return window['go']['main']['App']['DeleteBranch'](arg1, arg2);
+}
+
 export function DeleteDocument(arg1) {
   return window['go']['main']['App']['DeleteDocument'](arg1);
 }
