@@ -1,9 +1,11 @@
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, nextTick } from 'vue'
 import { defineStore } from 'pinia'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { appApi } from '../api/wails'
 import { templateOptions } from '../constants/templates'
 import { createDefaultModuleConfig } from '../constants/modules'
+import html2canvas from 'html2canvas'
+import JsPDF from 'jspdf'
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -98,7 +100,8 @@ function createDefaultStyleOptions() {
     headingStyle: 'bar',
     dateFormat: 'ym',
     dateAlign: 'right',
-    fontSize: 14
+    fontSize: 14,
+    originalStyle: null
   }
 }
 
@@ -326,28 +329,104 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
-  async function exportResume(html) {
-    if (!activeDocumentId.value || !activeBranchId.value) return null
-    ui.exporting = true
-    try {
-      const result = await appApi.exportPdf({
-        documentId: activeDocumentId.value,
-        branchId: activeBranchId.value,
-        templateId: selectedTemplate.value,
-        pageSize: exportOptions.pageSize,
-        margin: exportOptions.margin,
-        html
-      })
-      ElMessage.success(result.message)
-      return result
-    } finally {
-      ui.exporting = false
+  async function exportCurrentDocument(target, outputPath) {
+    const resumeTarget = typeof target === 'function' ? await target() : target
+    const pdf = await exportResume(resumeTarget)
+    if (pdf) {
+      pdf.save(outputPath)
+    } else {
+      ElMessage.error('导出失败')
     }
   }
 
-  async function exportCurrentDocument(getHtml) {
-    const html = typeof getHtml === 'function' ? await getHtml() : getHtml
-    return exportResume(html || '')
+  async function exportResume(target) {
+    if (!activeDocumentId.value || !activeBranchId.value) return null
+    ui.exporting = true
+    try {
+      const resumeElement = target?.classList?.contains('resume-template')
+        ? target
+        : target?.querySelector?.('.resume-template')
+
+      if (!resumeElement) {
+        throw new Error('未找到可导出的简历内容')
+      }
+
+      const exportHost = document.createElement('div')
+      exportHost.style.position = 'fixed'
+      exportHost.style.left = '-10000px'
+      exportHost.style.top = '0'
+      exportHost.style.width = '794px'
+      exportHost.style.padding = '0'
+      exportHost.style.margin = '0'
+      exportHost.style.background = '#ffffff'
+      exportHost.style.overflow = 'hidden'
+
+      const clonedResume = resumeElement.cloneNode(true)
+      const computedStyle = window.getComputedStyle(resumeElement)
+      clonedResume.style.width = '794px'
+      clonedResume.style.minHeight = '1123px'
+      clonedResume.style.margin = '0'
+      clonedResume.style.borderRadius = '0'
+      clonedResume.style.setProperty('--resume-theme-color', computedStyle.getPropertyValue('--resume-theme-color'))
+      clonedResume.style.setProperty('--resume-font-size', computedStyle.getPropertyValue('--resume-font-size'))
+      clonedResume.style.setProperty('--resume-line-height', computedStyle.getPropertyValue('--resume-line-height'))
+      clonedResume.style.setProperty('--resume-section-gap', computedStyle.getPropertyValue('--resume-section-gap'))
+      clonedResume.style.setProperty('--resume-page-padding', computedStyle.getPropertyValue('--resume-page-padding'))
+
+      exportHost.appendChild(clonedResume)
+      document.body.appendChild(exportHost)
+
+      if (document.fonts?.ready) {
+        await document.fonts.ready
+      }
+      await nextTick()
+
+      const canvas = await html2canvas(clonedResume, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        allowTaint: true,
+        timeout: 5000,
+        removeContainer: true,
+        windowWidth: 794,
+        width: 794,
+        height: clonedResume.scrollHeight
+      })
+
+      document.body.removeChild(exportHost)
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.92)
+      const imgWidth = 210
+      const imgHeight = (canvas.height * imgWidth) / canvas.width
+
+      const pdf = new JsPDF('p', 'mm', 'a4', true)
+      let heightLeft = imgHeight
+      let position = 0
+      const pageHeight = 297
+      const tolerance = 2
+
+      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST')
+      heightLeft -= pageHeight
+
+      while (heightLeft > tolerance) {
+        position = heightLeft - imgHeight
+        pdf.addPage()
+        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST')
+        heightLeft -= pageHeight
+      }
+      return pdf
+    } catch(error) {
+      console.error(error)
+      ElMessage.error('导出失败: ' + error.message)
+      return null
+    } finally {
+      const orphanExportHost = document.body.querySelector('div[style*="left: -10000px"]')
+      if (orphanExportHost) {
+        orphanExportHost.remove()
+      }
+      ui.exporting = false
+    }
   }
 
   async function goToEditorPage(documentId) {
@@ -374,7 +453,29 @@ export const useAppStore = defineStore('app', () => {
   }
 
   function updateResumeStyleOptions(patch) {
-    Object.assign(resumeStyleOptions, patch || {})
+    if (patch.onePageMode === false && resumeStyleOptions.originalStyle) {
+      const original = resumeStyleOptions.originalStyle;
+      Object.assign(resumeStyleOptions, {
+        moduleGap: original.moduleGap,
+        lineHeight: original.lineHeight,
+        fontSize: original.fontSize,
+        pageMargin: original.pageMargin,
+        originalStyle: null
+      });
+    }
+    // 应用新的样式补丁
+    Object.assign(resumeStyleOptions, patch || {});
+  }
+
+  function resetOnePageStyle(styleOptions) {
+    if (styleOptions.originalStyle) {
+      // 恢复原始参数
+      styleOptions.moduleGap = styleOptions.originalStyle.moduleGap;
+      styleOptions.lineHeight = styleOptions.originalStyle.lineHeight;
+      styleOptions.fontSize = styleOptions.originalStyle.fontSize;
+      styleOptions.pageMargin = styleOptions.originalStyle.pageMargin;
+      styleOptions.originalStyle = null;
+    }
   }
 
   function updateAiSettings(patch) {

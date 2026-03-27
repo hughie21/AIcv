@@ -7,6 +7,8 @@ import (
 	"aicv/internal/bootstrap"
 	"aicv/internal/models"
 	"aicv/internal/service"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 type App struct {
@@ -139,4 +141,21 @@ func (a *App) GetAppState() (models.InitialAppState, error) {
 	}
 	state.ActiveDocument = &payload
 	return state, nil
+}
+
+func (a *App) SaveFileDialog(name string) (string, error) {
+	saved, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+		DefaultFilename: name,
+		Title:           "Save File",
+		Filters: []runtime.FileFilter{
+			{
+				DisplayName: "PDF Files",
+				Pattern:     "*.pdf",
+			},
+		},
+	})
+	if err != nil {
+		return "", err
+	}
+	return saved, nil
 }

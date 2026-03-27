@@ -21,5 +21,6 @@ export const appApi = {
   saveSnapshot: (payload) => callApp('SaveSnapshot', payload),
   restoreSnapshot: (documentId, branchId, snapshotId) => callApp('RestoreSnapshot', documentId, branchId, snapshotId),
   generateResume: (payload) => callApp('GenerateResume', payload),
-  exportPdf: (payload) => callApp('ExportPDF', payload)
+  exportPdf: (payload) => callApp('ExportPDF', payload),
+  saveFileDialog: (payload) => callApp('SaveFileDialog', payload),
 }

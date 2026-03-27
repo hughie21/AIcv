@@ -14,7 +14,19 @@ const emit = defineEmits(['change-right-tab', 'change-template', 'update-style']
 const host = ref(null)
 const page = ref(null)
 const showOverflowDivider = ref(false)
+const showOverContentTip = ref(false)
 let resizeObserver = null
+
+const styleConfig = {
+  moduleGap: { min: 8, max: 32, step: 2 },
+  lineHeight: { min: 1.1, max: 2, step: 0.1 },
+  fontSize: { min: 12, max: 16, step: 1 },
+  pageMargin: { min: 12, max: 40, step: 2 },
+  a4TotalHeight: 1123, // A4纸总高度(px)
+  heightTolerance: 5   // 像素容错值，避免微小误差误判
+}
+
+const calculating = ref(false)
 
 const panelStyle = computed(() => ({
   '--resume-theme-color': props.styleOptions.themeColor,
@@ -32,9 +44,98 @@ function getHtml() {
   return host.value?.innerHTML || ''
 }
 
+function getResumeElement() {
+  return host.value?.querySelector('.resume-template') || null
+}
+
+async function waitForRender() {
+  await updateOverflowState()
+}
+
+// 计算内容高度
+async function getContentHeight() {
+  await nextTick()
+  const contentEl = page.value?.querySelector('.resume-template')
+  return contentEl ? contentEl.offsetHeight : 0
+}
+
+function getAvailableHeight() {
+  return styleConfig.a4TotalHeight - 2 * props.styleOptions.pageMargin
+}
+
+async function adjustToOnePage() {
+  if (calculating.value) return;
+  calculating.value = true;
+  showOverContentTip.value = false;
+
+  const currentHeight = await getContentHeight()
+  const availableHeight = getAvailableHeight()
+
+  // 内容本身就小于一页，直接退出，不调整、不提示
+  if (currentHeight <= availableHeight + styleConfig.heightTolerance) {
+    calculating.value = false
+    return
+  }
+
+  // 缓存原始样式
+  const style = { ...props.styleOptions }
+  if (!style.originalStyle) {
+    updateStyle({
+      originalStyle: {
+        moduleGap: style.moduleGap,
+        lineHeight: style.lineHeight,
+        fontSize: style.fontSize,
+        pageMargin: style.pageMargin
+      }
+    })
+  }
+
+  let tempParams = {
+    moduleGap: style.moduleGap,
+    lineHeight: style.lineHeight,
+    fontSize: style.fontSize,
+    pageMargin: style.pageMargin
+  }
+
+  let canAdjust = true
+  let fitSuccess = false
+
+  while (Math.round(await getContentHeight()) > Math.round(getAvailableHeight()) && canAdjust) {
+    // 按优先级调整参数
+    if (tempParams.moduleGap > styleConfig.moduleGap.min) {
+      tempParams.moduleGap -= styleConfig.moduleGap.step
+    } else if (tempParams.lineHeight > styleConfig.lineHeight.min) {
+      tempParams.lineHeight = parseFloat((tempParams.lineHeight - styleConfig.lineHeight.step).toFixed(1))
+    } else if (tempParams.pageMargin > styleConfig.pageMargin.min) {
+      tempParams.pageMargin -= styleConfig.pageMargin.step
+    } else if (tempParams.fontSize > styleConfig.fontSize.min) {
+      tempParams.fontSize -= styleConfig.fontSize.step
+    } else {
+      canAdjust = false
+      break
+    }
+
+    // 应用参数
+    updateStyle(tempParams)
+    await nextTick()
+  }
+
+  fitSuccess = Math.round(await getContentHeight()) <= Math.round(getAvailableHeight())
+  showOverContentTip.value = !fitSuccess
+  calculating.value = false
+}
+
 async function updateOverflowState() {
   await nextTick()
-  showOverflowDivider.value = (page.value?.scrollHeight || 0) > (page.value?.clientHeight || 0) + 1
+  const currentHeight = await getContentHeight()
+  const availableHeight = getAvailableHeight()
+  showOverflowDivider.value = currentHeight > availableHeight + styleConfig.heightTolerance
+
+  if (props.styleOptions.onePageMode) {
+    await adjustToOnePage()
+  } else {
+    showOverContentTip.value = false
+  }
 }
 
 onMounted(() => {
@@ -55,7 +156,12 @@ watch(
   { deep: true }
 )
 
-defineExpose({ getHtml })
+watch(
+  () => props.styleOptions.onePageMode,
+  (newVal) => newVal && adjustToOnePage()
+)
+
+defineExpose({ getHtml, getResumeElement, waitForRender })
 </script>
 
 <template>
@@ -73,6 +179,9 @@ defineExpose({ getHtml })
           inactive-text="常规"
           @change="updateStyle({ onePageMode: $event })"
         />
+        <el-tooltip v-if="showOverContentTip" content="内容过多，无法适配一页！建议删减内容或调整模块" effect="warning">
+          <span class="over-content-tip">⚠</span>
+        </el-tooltip>
       </div>
     </div>
 
@@ -154,12 +263,35 @@ defineExpose({ getHtml })
         <div ref="host" class="a4-preview-page" :class="{ 'is-compact': styleOptions.onePageMode }">
           <div ref="page" class="a4-preview-page__content">
             <ResumePreview :resume="resume" :selected-template="selectedTemplate" :style-options="styleOptions" />
+
+            <div v-if="showOverflowDivider && !styleOptions.onePageMode" class="overflow-tip">
+              <span>超出 A4 一页范围</span>
+            </div>
           </div>
-          <!-- <div v-if="showOverflowDivider" class="a4-overflow-divider">
-            <span>超出 A4 一页范围</span>
-          </div> -->
         </div>
       </div>
     </div>
   </section>
 </template>
+
+<style scoped>
+.over-content-tip {
+  color: #f59e0b;
+  margin-left: 8px;
+  font-size: 14px;
+  cursor: help;
+}
+
+.overflow-tip {
+  position: sticky;
+  bottom: 0;
+  background: #fee2e2;
+  color: #dc2626;
+  text-align: center;
+  padding: 4px 0;
+  font-size: 12px;
+  border-top: 1px solid #fecaca;
+  margin-top: 8px;
+  z-index: 10;
+}
+</style>

@@ -256,8 +256,9 @@ select {
 }
 
 .a4-preview-page__content {
-  height: 100%;
-  overflow: auto;
+  height: 1123px;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .a4-preview-page .resume-template {
@@ -350,13 +351,13 @@ select {
 }
 
 .resume-header {
-  border-bottom: 1px solid #dbe3ef;
+  /* border-bottom: 1px solid #dbe3ef; */
   padding-bottom: 16px;
   margin-bottom: var(--resume-section-gap, 18px);
 }
 
 .resume-template h1 {
-  font-size: clamp(28px, 3vw, 34px);
+  font-size: clamp(24px, 3vw, 28px);
 }
 
 .resume-template h2,
@@ -541,4 +542,14 @@ select {
 
 .contact-value {
   color: inherit;
+}
+
+.resume-avatar {
+  height: 96.6667px;
+  width: 80px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin-right: 20px;
+  margin-bottom: 10px;
 }

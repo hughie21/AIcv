@@ -62,6 +62,10 @@ export function RestoreSnapshot(arg1, arg2, arg3) {
   return window['go']['main']['App']['RestoreSnapshot'](arg1, arg2, arg3);
 }
 
+export function SaveFileDialog(arg1) {
+  return window['go']['main']['App']['SaveFileDialog'](arg1);
+}
+
 export function SaveSnapshot(arg1) {
   return window['go']['main']['App']['SaveSnapshot'](arg1);
 }

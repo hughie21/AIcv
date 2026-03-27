@@ -206,7 +206,8 @@ export namespace models {
 	    id: string;
 	    name: string;
 	    role: string;
-	    projectTime: string;
+	    startDate: string;
+	    endDate: string;
 	    description: string;
 	    highlights: string[];
 	    techStack: string[];
@@ -221,7 +222,8 @@ export namespace models {
 	        this.id = source["id"];
 	        this.name = source["name"];
 	        this.role = source["role"];
-	        this.projectTime = source["projectTime"];
+	        this.startDate = source["startDate"];
+	        this.endDate = source["endDate"];
 	        this.description = source["description"];
 	        this.highlights = source["highlights"];
 	        this.techStack = source["techStack"];

@@ -47,7 +47,8 @@ type Project struct {
 	ID          string   `json:"id"`
 	Name        string   `json:"name"`
 	Role        string   `json:"role"`
-	ProjectTime string   `json:"projectTime"`
+	StartDate   string   `json:"startDate"`
+	EndDate     string   `json:"endDate"`
 	Description string   `json:"description"`
 	Highlights  []string `json:"highlights"`
 	TechStack   []string `json:"techStack"`
@@ -65,14 +66,14 @@ type EducationEntry struct {
 }
 
 type ResearchEntry struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Role      string `json:"role"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Role       string `json:"role"`
 	Department string `json:"department"`
-	City      string `json:"city"`
-	StartDate string `json:"startDate"`
-	EndDate   string `json:"endDate"`
-	Detail    string `json:"detail"`
+	City       string `json:"city"`
+	StartDate  string `json:"startDate"`
+	EndDate    string `json:"endDate"`
+	Detail     string `json:"detail"`
 }
 
 type AwardEntry struct {
@@ -105,9 +106,9 @@ type SkillGroup struct {
 }
 
 type CustomSection struct {
-	ID    string   `json:"id"`
-	Title string   `json:"title"`
-	Items []any    `json:"items"`
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Items []any  `json:"items"`
 }
 
 type DocumentMeta struct {

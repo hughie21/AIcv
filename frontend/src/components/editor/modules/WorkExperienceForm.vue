@@ -17,8 +17,8 @@ function updateItem(index, key, value) { const next = clone(); next[index][key] 
           <el-form-item label="公司"><el-input :model-value="item.company" @update:model-value="updateItem(index, 'company', $event)" /></el-form-item>
           <el-form-item label="职位类型"><el-input :model-value="item.role" @update:model-value="updateItem(index, 'role', $event)" /></el-form-item>
           <el-form-item label="所在城市"><el-input :model-value="item.location" @update:model-value="updateItem(index, 'location', $event)" /></el-form-item>
-          <el-form-item label="开始时间"><el-input :model-value="item.startDate" placeholder="2023-01" @update:model-value="updateItem(index, 'startDate', $event)" /></el-form-item>
-          <el-form-item label="结束时间"><el-input :model-value="item.endDate" placeholder="2025-03" @update:model-value="updateItem(index, 'endDate', $event)" /></el-form-item>
+          <el-form-item label="开始时间"><el-date-picker :model-value="item.startDate" type="month" value-format="YYYY-MM" placeholder="开始时间" @update:model-value="updateItem(index, 'startDate', $event)" /></el-form-item>
+          <el-form-item label="结束时间"><el-date-picker :model-value="item.endDate" type="month" value-format="YYYY-MM" placeholder="结束时间" @update:model-value="updateItem(index, 'endDate', $event)" /></el-form-item>
         </div>
         <el-form-item label="工作内容"><el-input :model-value="(item.achievements || []).join('\n')" type="textarea" :rows="5" @update:model-value="updateItem(index, 'achievements', $event.split('\n').filter(Boolean))" /></el-form-item>
         <el-button text type="danger" @click="removeItem(index)">删除该项</el-button>

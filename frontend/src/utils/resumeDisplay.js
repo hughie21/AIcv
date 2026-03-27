@@ -162,8 +162,8 @@ export function getDisplayResume(resume = {}, moduleConfig = []) {
     .filter((item) => hasAny(item, ['company', 'role', 'location', 'startDate', 'endDate', 'achievements']))
 
   const projects = (resume.projects || [])
-    .map((item) => cleanEntry(item, ['name', 'role', 'description', 'projectTime', 'link'], ['highlights', 'techStack']))
-    .filter((item) => hasAny(item, ['name', 'role', 'description', 'projectTime', 'link', 'highlights', 'techStack']))
+    .map((item) => cleanEntry(item, ['name', 'role', 'description', 'startDate','endDate', 'link'], ['highlights', 'techStack']))
+    .filter((item) => hasAny(item, ['name', 'role', 'description', 'startDate','endDate', 'link', 'highlights', 'techStack']))
 
   const education = (resume.education || [])
     .map((item) => cleanEntry(item, ['school', 'degree', 'major', 'startDate', 'endDate', 'campusExperience']))

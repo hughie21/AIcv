@@ -24,12 +24,13 @@ const sections = computed(() => {
   return (props.resume.orderedModules || []).map((item) => map[item.id]).filter((item) => item?.items?.length)
 })
 
-console.log(props.resume.basicInfo)
+console.log(props.resume)
 </script>
 
 <template>
   <div class="resume-template minimal-template" :class="[`heading-${styleOptions.headingStyle || 'bar'}`, `date-${styleOptions.dateAlign || 'right'}`]">
-    <header class="resume-header" v-if="resume.basicInfo.name || contactItems.length || resume.basicInfo.desiredPosition">
+    <header class="resume-header" style="position: relative;" v-if="resume.basicInfo.name || contactItems.length || resume.basicInfo.desiredPosition">
+      <img v-if="resume.basicInfo.photo" class="resume-avatar" :src="resume.basicInfo.photo" />
       <h1 v-if="resume.basicInfo.name" style="text-align: center;">{{ resume.basicInfo.name }}</h1>
       <p v-if="resume.basicInfo.desiredPosition" class="role" style="text-align: center;">{{ resume.basicInfo.desiredPosition }}</p>
       <div v-if="contactItems.length" class="contact-line contact-line--wrap" style="display: flex;justify-content: center;">
@@ -84,7 +85,7 @@ console.log(props.resume.basicInfo)
       <article v-else-if="section.id === 'projects'" v-for="item in section.items" :key="item.id + '_projects'" class="resume-entry">
         <div class="resume-entry-header">
           <strong>{{ [item.name, item.role].filter(Boolean).join(' / ') }}</strong>
-          <span>{{ item.projectTime || '' }}</span>
+          <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat)}}</span>
         </div>
         <p v-if="item.description">{{ item.description }}</p>
         <p v-if="item.link" class="muted-text">{{ item.link }}</p>

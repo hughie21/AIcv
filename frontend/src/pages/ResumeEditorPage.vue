@@ -6,6 +6,7 @@ import { getDisplayResume } from '../utils/resumeDisplay'
 import EditorToolbar from '../components/editor/EditorToolbar.vue'
 import ResumeEditor from '../components/editor/ResumeEditor.vue'
 import EditorPreviewStylePanel from '../components/editor/EditorPreviewStylePanel.vue'
+import { appApi } from '../api/wails'
 
 const store = useAppStore()
 const previewRef = ref(null)
@@ -29,11 +30,18 @@ async function deleteBranch(id) {
   })
 }
 
+function updateExportOptions(options) {
+  Object.assign(store.exportOptions, options)
+}
+
 async function exportCurrent() {
   await nextTick()
-  const html = previewRef.value?.getHtml?.() || ''
-  await store.exportCurrentDocument(html)
+  await previewRef.value?.waitForRender?.()
+  const resumeElement = previewRef.value?.getResumeElement?.()
+  const outputPath = store.activeDocument?.name || '未命名简历'
+  await store.exportCurrentDocument(resumeElement, outputPath)
 }
+
 </script>
 
 <template>
@@ -46,6 +54,7 @@ async function exportCurrent() {
       :exporting="store.ui.exporting"
       :ai-settings="store.aiSettings"
       :loading="store.ui.generating"
+      :exportOptions="store.exportOptions"
       @back="store.goToDocumentsPage"
       @revert="store.revertToLastSnapshot"
       @create-branch="promptBranchCreate"
@@ -55,6 +64,7 @@ async function exportCurrent() {
       @generate="store.generateResume"
       @update-ai-settings="store.updateAiSettings"
       @delete-branch="deleteBranch"
+      @update:export-options="updateExportOptions"
     />
 
     <div class="editor-layout">

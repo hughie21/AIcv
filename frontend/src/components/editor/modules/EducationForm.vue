@@ -41,8 +41,24 @@ function updateItem(index, key, value) {
               <el-option label="博士" value="博士" />
             </el-select>
           </el-form-item>
-          <el-form-item label="开始时间"><el-input :model-value="item.startDate" placeholder="2022-09" @update:model-value="updateItem(index, 'startDate', $event)" /></el-form-item>
-          <el-form-item label="结束时间"><el-input :model-value="item.endDate" placeholder="2026-06" @update:model-value="updateItem(index, 'endDate', $event)" /></el-form-item>
+           <el-form-item label="开始时间">
+              <el-date-picker
+                :model-value="item.startDate"
+                type="month"
+                placeholder="开始时间"
+                value-format="YYYY-MM"
+                @update:model-value="updateItem(index, 'startDate', $event)"
+              />
+            </el-form-item>
+           <el-form-item label="结束时间">
+              <el-date-picker
+                :model-value="item.endDate"
+                type="month"
+                placeholder="结束时间"
+                value-format="YYYY-MM"
+                @update:model-value="updateItem(index, 'endDate', $event)"
+              />
+            </el-form-item>
           <el-form-item label="专业"><el-input :model-value="item.major" @update:model-value="updateItem(index, 'major', $event)" /></el-form-item>
         </div>
         <el-form-item label="在校经历"><el-input :model-value="item.campusExperience" type="textarea" :rows="4" @update:model-value="updateItem(index, 'campusExperience', $event)" /></el-form-item>

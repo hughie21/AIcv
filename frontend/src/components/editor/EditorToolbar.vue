@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { ArrowLeft, RefreshLeft, Share, Setting, Download, Close, Delete } from '@element-plus/icons-vue'
 import GenerateResumeDrawer from './GenerateResumeDrawer.vue'
-import { ElMessageBox } from 'element-plus'
 
 const props = defineProps({
   documentName: { type: String, default: '' },
@@ -11,10 +10,10 @@ const props = defineProps({
   saving: { type: Boolean, default: false },
   exporting: { type: Boolean, default: false },
   aiSettings: { type: Object, required: true },
-  loading: { type: Boolean, default: false }
+  loading: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['back', 'revert', 'create-branch', 'switch-branch', 'save', 'export','generate','update-ai-settings', 'delete-branch'])
+const emit = defineEmits(['back', 'revert', 'create-branch', 'switch-branch', 'save', 'export', 'generate', 'update-ai-settings', 'delete-branch'])
 const branchLabel = computed(() => props.activeBranch?.name || 'main')
 const aIgenderate = ref(false);
 </script>

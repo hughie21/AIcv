@@ -14,7 +14,16 @@ function updateItem(index, key, value) { const next = clone(); next[index][key] 
     <el-collapse>
       <el-collapse-item v-for="(item, index) in modelValue" :key="item.id" :title="item.name || `奖项 ${index + 1}`" :name="item.id">
         <div class="grid two-cols">
-          <el-form-item label="获奖时间"><el-input :model-value="item.date" @update:model-value="updateItem(index, 'date', $event)" /></el-form-item>
+          <el-form-item label="获奖时间">
+            <el-date-picker
+              v-model="item.endDate"
+              type="month"
+              placeholder="获奖时间"
+              format="YYYY-MM"
+              value-format="YYYY-MM"
+              @update:model-value="updateItem(index, 'date', $event)"
+            />
+          </el-form-item>
           <el-form-item label="奖项名称"><el-input :model-value="item.name" @update:model-value="updateItem(index, 'name', $event)" /></el-form-item>
         </div>
         <el-button text type="danger" @click="removeItem(index)">删除该项</el-button>
