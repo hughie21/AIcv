@@ -42,6 +42,34 @@ type Experience struct {
 	Achievements []string `json:"achievements"`
 }
 
+type ArkLLMReturn struct {
+	Choices     []ArkChoice `json:"choices"`
+	Created     int         `json:"created"`
+	Id          string      `json:"id"`
+	Model       string      `json:"model"`
+	ServiceTier string      `json:"service_tier"`
+	Object      string      `json:"object"`
+	Usage       ArkUsage    `json:"usage"`
+}
+
+type ArkChoice struct {
+	FinishReason string     `json:"finish_reason"`
+	Index        int        `json:"index"`
+	LogProbs     string     `json:"logprobs"`
+	Message      ArkMessage `json:"message"`
+}
+
+type ArkMessage struct {
+	Content string `json:"content"`
+	Role    string `json:"role"`
+}
+
+type ArkUsage struct {
+	CompletionTokens int `json:"completion_tokens"`
+	PromptTokens     int `json:"prompt_tokens"`
+	TotalTokens      int `json:"total_tokens"`
+}
+
 type Project struct {
 	ID          string   `json:"id"`
 	Name        string   `json:"name"`
@@ -154,19 +182,19 @@ type SaveSnapshotInput struct {
 }
 
 type GenerateResumeInput struct {
-	DocumentID string    `json:"documentId"`
-	BranchID   string    `json:"branchId"`
-	JobTitle   string    `json:"jobTitle"`
-	JD         string    `json:"jd"`
-	Tone       string    `json:"tone"`
-	Experience string    `json:"experience"`
-	TemplateID string    `json:"templateId"`
-	Candidate  BasicInfo `json:"candidate"`
+	DocumentID string        `json:"documentId"`
+	BranchID   string        `json:"branchId"`
+	JobTitle   string        `json:"jobTitle"`
+	JD         string        `json:"jd"`
+	Tone       string        `json:"tone"`
+	Experience string        `json:"experience"`
+	TemplateID string        `json:"templateId"`
+	Resume     ResumeContent `json:"Resume"`
 }
 
 type GenerateResumeResult struct {
-	Content  ResumeContent `json:"content"`
-	Snapshot Snapshot      `json:"snapshot"`
+	Content      ResumeContent `json:"content"`
+	ErrorMessage string        `json:"errorMessage"`
 }
 
 type TemplateMeta struct {
@@ -196,6 +224,7 @@ type InitialAppState struct {
 }
 
 type AppSettings struct {
-	BaseUrl string `json:"baseUrl"`
-	ApiKey  string `json:"apiKey"`
+	ModelName string `json:"modelName"`
+	BaseUrl   string `json:"baseUrl"`
+	ApiKey    string `json:"apiKey"`
 }

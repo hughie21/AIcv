@@ -26,8 +26,8 @@ export function ExportPDF(arg1) {
   return window['go']['main']['App']['ExportPDF'](arg1);
 }
 
-export function GenerateResume(arg1) {
-  return window['go']['main']['App']['GenerateResume'](arg1);
+export function GenerateResume(arg1, arg2) {
+  return window['go']['main']['App']['GenerateResume'](arg1, arg2);
 }
 
 export function GetAppState() {

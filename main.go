@@ -11,8 +11,11 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+//go:embed prompt.template
+var promptTemplate string
+
 func main() {
-	app := NewApp()
+	app := NewApp(promptTemplate)
 
 	err := wails.Run(&options.App{
 		Title:            "AI Resume Builder",

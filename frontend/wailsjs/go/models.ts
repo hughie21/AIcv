@@ -1,6 +1,7 @@
 export namespace models {
 	
 	export class AppSettings {
+	    modelName: string;
 	    baseUrl: string;
 	    apiKey: string;
 	
@@ -10,6 +11,7 @@ export namespace models {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.modelName = source["modelName"];
 	        this.baseUrl = source["baseUrl"];
 	        this.apiKey = source["apiKey"];
 	    }
@@ -448,7 +450,7 @@ export namespace models {
 	    tone: string;
 	    experience: string;
 	    templateId: string;
-	    candidate: BasicInfo;
+	    Resume: ResumeContent;
 	
 	    static createFrom(source: any = {}) {
 	        return new GenerateResumeInput(source);
@@ -463,39 +465,7 @@ export namespace models {
 	        this.tone = source["tone"];
 	        this.experience = source["experience"];
 	        this.templateId = source["templateId"];
-	        this.candidate = this.convertValues(source["candidate"], BasicInfo);
-	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
-	}
-	export class GenerateResumeResult {
-	    content: ResumeContent;
-	    snapshot: Snapshot;
-	
-	    static createFrom(source: any = {}) {
-	        return new GenerateResumeResult(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.content = this.convertValues(source["content"], ResumeContent);
-	        this.snapshot = this.convertValues(source["snapshot"], Snapshot);
+	        this.Resume = this.convertValues(source["Resume"], ResumeContent);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

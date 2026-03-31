@@ -14,7 +14,7 @@ export function DuplicateDocument(arg1:string,arg2:string):Promise<models.Docume
 
 export function ExportPDF(arg1:models.ExportPDFInput):Promise<models.ExportResult>;
 
-export function GenerateResume(arg1:models.GenerateResumeInput):Promise<models.GenerateResumeResult>;
+export function GenerateResume(arg1:models.GenerateResumeInput,arg2:models.AppSettings):Promise<models.ResumeContent>;
 
 export function GetAppState():Promise<models.InitialAppState>;
 

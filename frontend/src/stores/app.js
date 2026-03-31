@@ -11,10 +11,6 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value))
 }
 
-function createCustomSection(title, items = []) {
-  return { id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, title, items }
-}
-
 function createEmptyContent() {
   return {
     basicInfo: {
@@ -102,7 +98,7 @@ export const useAppStore = defineStore('app', () => {
   const editorRightTab = ref('preview')
   const moduleConfig = ref(createDefaultModuleConfig())
   const aiSettings = reactive({ jobTitle: '', jd: '', tone: '专业、简洁、结果导向', experience: '' })
-  const appSettings = reactive({ baseUrl: '', apiKey: ''})
+  const appSettings = reactive({ baseUrl: '', apiKey: '', modelName: ''})
   const resumeStyleOptions = reactive(createDefaultStyleOptions())
 
   const activeDocument = computed(() => documents.value.find((item) => item.id === activeDocumentId.value) || null)
@@ -126,8 +122,6 @@ export const useAppStore = defineStore('app', () => {
   }
 
   function isDraftDirty() {
-    console.log("current: " , JSON.stringify(syncExtendedCollections(editorDraft.value)))
-    console.log("last: ", lastSavedDraft.value)
     return JSON.stringify(syncExtendedCollections(editorDraft.value)) !== lastSavedDraft.value
   }
 
@@ -172,7 +166,6 @@ export const useAppStore = defineStore('app', () => {
     try {
       const state = await appApi.getAppState()
       const setting = await appApi.getSetting()
-      console.log(setting)
       documents.value = state.documents || []
       templates.value = state.templates?.length ? state.templates : templateOptions
       if (state.activeDocument) {
@@ -295,21 +288,47 @@ export const useAppStore = defineStore('app', () => {
   async function generateResume(form = aiSettings) {
     if (!activeDocumentId.value || !activeBranchId.value) return
     ui.generating = true
-    console.log(form)
     try {
+      if (appSettings.baseUrl === "" || appSettings.apiKey === null) {
+        ElMessage.error('请先设置接口和API Key')
+        return
+      }
       Object.assign(aiSettings, form)
       const result = await appApi.generateResume({
         documentId: activeDocumentId.value,
         branchId: activeBranchId.value,
-        templateId: selectedTemplate.value,
         ...form,
-        candidate: clone(editorDraft.value.basicInfo)
-      })
-      syncDraftBaseline(result.content)
-      snapshots.value.unshift(result.snapshot)
-      const branch = branches.value.find((item) => item.id === activeBranchId.value)
-      if (branch) branch.headSnapshotId = result.snapshot.id
-      ElMessage.success('AI 已生成首版内容')
+        resume: clone(editorDraft.value)
+      }, appSettings)
+      const preserveIds = (newItems, oldItems) => {
+        if (!newItems || !oldItems) return newItems
+        return newItems.map((newItem, index) => ({
+          ...newItem,
+          id: oldItems[index]?.id || newItem.id
+        }))
+      }
+      const contentWithPreservedIds = {
+        ...result,
+        basicInfo: {
+          ...result.basicInfo,
+        },
+        experiences: preserveIds(result.experiences, editorDraft.value.experiences),
+        projects: preserveIds(result.projects, editorDraft.value.projects),
+        education: preserveIds(result.education, editorDraft.value.education),
+        researches: preserveIds(result.researches, editorDraft.value.researches),
+        awards: preserveIds(result.awards, editorDraft.value.awards),
+        portfolios: preserveIds(result.portfolios, editorDraft.value.portfolios),
+        otherExperiences: preserveIds(result.otherExperiences, editorDraft.value.otherExperiences),
+        skills: preserveIds(result.skills, editorDraft.value.skills)
+      }
+      contentWithPreservedIds.basicInfo.photo = editorDraft.value.basicInfo.photo
+      console.log(contentWithPreservedIds)  
+      console.log(editorDraft.value)
+      syncDraftBaseline(contentWithPreservedIds)
+      ElMessage.success('生成完成')
+    } catch(error){
+      console.error(error)
+      ElMessage.error('生成失败: ' + error?.message)
     } finally {
       ui.generating = false
     }
@@ -332,6 +351,7 @@ export const useAppStore = defineStore('app', () => {
       console.log(result)
       ElMessage.success('设置已保存')
     } catch (error) {
+      console.error(error)
       ElMessage.error('保存失败')
     }
   }
@@ -481,7 +501,7 @@ export const useAppStore = defineStore('app', () => {
     Object.assign(aiSettings, patch || {})
   }
 
-  function upadteAppSettings(patch) {
+  function updateAppSettings(patch) {
     Object.assign(ui, patch || {})
   }
 
@@ -558,7 +578,7 @@ export const useAppStore = defineStore('app', () => {
     setEditorRightTab,
     updateResumeStyleOptions,
     updateAiSettings,
-    upadteAppSettings,
+    updateAppSettings,
     resetModuleConfig,
     renameModule,
     toggleModuleVisibility,

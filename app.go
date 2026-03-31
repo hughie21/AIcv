@@ -22,7 +22,7 @@ type App struct {
 	settingService  *service.SettingService
 }
 
-func NewApp() *App {
+func NewApp(template string) *App {
 	state, err := bootstrap.NewAppState()
 	if err != nil {
 		panic(err)
@@ -32,7 +32,7 @@ func NewApp() *App {
 		documentService: service.NewDocumentService(state.Store),
 		branchService:   service.NewBranchService(state.Store),
 		snapshotService: service.NewSnapshotService(state.Store),
-		aiService:       service.NewAIService(),
+		aiService:       service.NewAIService(template),
 		exportService:   service.NewExportService(),
 		settingService:  service.NewSettingService(state.Store),
 	}
@@ -100,19 +100,8 @@ func (a *App) RestoreSnapshot(documentID string, branchID string, snapshotID str
 	return a.snapshotService.RestoreSnapshot(documentID, branchID, snapshotID)
 }
 
-func (a *App) GenerateResume(input models.GenerateResumeInput) (models.GenerateResumeResult, error) {
-	content := a.aiService.Generate(input)
-	snapshot, err := a.snapshotService.SaveSnapshot(models.SaveSnapshotInput{
-		DocumentID: input.DocumentID,
-		BranchID:   input.BranchID,
-		Source:     "ai",
-		TemplateID: input.TemplateID,
-		Content:    content,
-	})
-	if err != nil {
-		return models.GenerateResumeResult{}, err
-	}
-	return models.GenerateResumeResult{Content: content, Snapshot: snapshot}, nil
+func (a *App) GenerateResume(input models.GenerateResumeInput, setting models.AppSettings) (models.ResumeContent, error) {
+	return a.aiService.Generate(input, setting)
 }
 
 func (a *App) ListTemplates() ([]models.TemplateMeta, error) {

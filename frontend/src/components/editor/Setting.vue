@@ -11,7 +11,8 @@ const emit = defineEmits(['submit', 'update:settings'])
 
 const form = reactive({
   baseUrl: '',
-  apiKey: ''
+  apiKey: '',
+  modelName: '',
 })
 
 function submit() {
@@ -47,6 +48,9 @@ watch(
             </el-form-item>
             <el-form-item label="Api key">
                 <el-input v-model="form.apiKey"/>
+            </el-form-item>
+            <el-form-item label="模型名称">
+                <el-input v-model="form.modelName"/>
             </el-form-item>
         </el-form>
     </div>

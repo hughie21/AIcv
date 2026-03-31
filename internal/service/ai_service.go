@@ -1,94 +1,111 @@
 package service
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
+	"text/template"
+	"time"
 
 	"aicv/internal/models"
 )
 
 type AIService struct {
 	client *http.Client
+	prompt string
 }
 
-func NewAIService() *AIService {
+func NewAIService(template string) *AIService {
 	return &AIService{
-		client: &http.Client{},
-	}
-}
-
-func (s *AIService) Generate(input models.GenerateResumeInput) models.ResumeContent {
-	name := input.Candidate.Name
-	if strings.TrimSpace(name) == "" {
-		name = "候选人"
-	}
-	title := input.JobTitle
-	if strings.TrimSpace(title) == "" {
-		title = "目标岗位"
-	}
-	summary := fmt.Sprintf("%s，聚焦%s方向，能够结合 JD 关键词快速重组简历内容，突出与岗位最相关的业务成果、项目经验与技术能力。", name, title)
-	if strings.TrimSpace(input.JD) != "" {
-		summary += " 已根据输入的职位描述生成首版结构化内容，可继续手动润色。"
-	}
-	return models.ResumeContent{
-		BasicInfo: models.BasicInfo{
-			Name:     name,
-			Title:    title,
-			Email:    input.Candidate.Email,
-			Phone:    input.Candidate.Phone,
-			Location: input.Candidate.Location,
-			Website:  input.Candidate.Website,
-			LinkedIn: input.Candidate.LinkedIn,
-			Github:   input.Candidate.Github,
+		client: &http.Client{
+			Timeout: 5 * time.Minute,
 		},
-		Summary: summary,
-		Experiences: []models.Experience{{
-			ID:        "ai-exp-1",
-			Company:   "AI 优化后的经历示例",
-			Role:      title,
-			Location:  "中国",
-			StartDate: "2023-01",
-			EndDate:   "2023-12",
-			Achievements: []string{
-				"围绕岗位需求提炼最相关的业务结果与指标，增强简历匹配度。",
-				"将原始经历改写为结果导向表达，突出影响范围、复杂度与协作价值。",
-			},
-		}},
-		Projects: []models.Project{{
-			ID:          "ai-proj-1",
-			Name:        "定制化简历生成项目",
-			Role:        title,
-			Description: "根据 JD 与候选人经历自动生成结构化简历内容。",
-			Highlights:  []string{"支持多分支版本管理", "支持模板预览与导出配置"},
-			TechStack:   []string{"Wails", "Vue 3", "Go", "Element Plus"},
-		}},
-		Education: []models.EducationEntry{{
-			ID:        "ai-edu-1",
-			School:    "示例大学",
-			Degree:    "本科",
-			Major:     "计算机相关专业",
-			StartDate: "2017-09",
-			EndDate:   "2021-06",
-		}},
-		Skills: []models.SkillGroup{{
-			ID:    "ai-skill-1",
-			Name:  "岗位匹配技能",
-			Items: []string{"需求分析", "内容重写", "简历结构化", "结果导向表达"},
-		}},
+		prompt: template,
 	}
 }
 
-func truncate(value string, limit int) string {
-	value = strings.TrimSpace(value)
-	if value == "" {
-		return "未提供额外信息"
+func (s *AIService) Generate(input models.GenerateResumeInput, setting models.AppSettings) (models.ResumeContent, error) {
+	prompt, err := s.FormPrompt(input)
+	if err != nil {
+		return models.ResumeContent{}, err
 	}
-	runes := []rune(value)
-	if len(runes) <= limit {
-		return value
+
+	const maxRetries = 3
+	var lastError error
+
+	// 重试循环：JSON格式错误则重新请求大模型
+	for attempt := 1; attempt <= maxRetries; attempt++ {
+		payloadMap := map[string]interface{}{
+			"model": setting.ModelName,
+			"messages": []map[string]string{
+				{
+					"role":    "system",
+					"content": "你是专业的简历生成助手，**必须只返回标准JSON格式数据**，禁止添加任何解释、markdown代码块、文字说明、换行冗余内容",
+				},
+				{
+					"role":    "user",
+					"content": prompt,
+				},
+			},
+		}
+
+		payload, err := json.Marshal(payloadMap)
+		if err != nil {
+			lastError = fmt.Errorf("序列化请求失败: %w", err)
+			continue
+		}
+		req, err := http.NewRequest("POST", setting.BaseUrl, strings.NewReader(string(payload)))
+		if err != nil {
+			lastError = fmt.Errorf("创建请求失败: %w", err)
+			continue
+		}
+		req.Header.Add("Content-Type", "application/json")
+		req.Header.Add("Authorization", fmt.Sprintf("Bearer %s", setting.ApiKey))
+
+		resp, err := s.client.Do(req)
+		if err != nil {
+			lastError = fmt.Errorf("请求大模型失败: %w", err)
+			continue
+		}
+		var llmResp models.ArkLLMReturn
+		if err := json.NewDecoder(resp.Body).Decode(&llmResp); err != nil {
+			lastError = fmt.Errorf("解析大模型响应失败: %w", err)
+			_ = resp.Body.Close() // 必须关闭响应体，避免内存泄漏
+			continue
+		}
+		_ = resp.Body.Close() // 及时释放资源
+		if len(llmResp.Choices) == 0 {
+			lastError = fmt.Errorf("大模型未返回任何内容")
+			continue
+		}
+		content := strings.TrimSpace(llmResp.Choices[0].Message.Content)
+		content = strings.Trim(content, "`")          // 移除代码块符号
+		content = strings.TrimPrefix(content, "json") // 移除多余的json标识
+		content = strings.TrimSpace(content)
+
+		var resume models.ResumeContent
+		if err := json.Unmarshal([]byte(content), &resume); err != nil {
+			lastError = fmt.Errorf("JSON格式错误，自动重试: %w", err)
+			continue // 格式错误，进入下一次重试
+		}
+		return resume, nil
 	}
-	return string(runes[:limit]) + "…"
+
+	return models.ResumeContent{}, fmt.Errorf("已重试%d次，仍无法生成正确的JSON简历: %w", maxRetries, lastError)
+}
+
+func (s *AIService) FormPrompt(input models.GenerateResumeInput) (string, error) {
+	tpl, err := template.New("test").Parse(s.prompt)
+	if err != nil {
+		return "", err
+	}
+	var tplStr strings.Builder
+	err = tpl.Execute(&tplStr, input)
+	if err != nil {
+		return "", err
+	}
+	return tplStr.String(), nil
 }
 
 func defaultTone(tone string) string {

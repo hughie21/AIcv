@@ -17,16 +17,15 @@ const props = defineProps({
 
 const emit = defineEmits(['back', 'revert', 'create-branch', 'switch-branch', 'save', 'export', 'generate', 'update-ai-settings', 'update-app-settings','delete-branch', 'save-setting'])
 const branchLabel = computed(() => props.activeBranch?.name || 'main')
-const aIgenderateVisible = ref(false);
+const aiGenderateVisible = ref(false);
 const settingVisible = ref(false);
 
 function submitAiGenerateForm(form) {
-  aIgenderateVisible.value = false
   emit('generate', form)
 }
 function submitSettingForm(form) {
   settingVisible.value = false
-  emit('update-app-settings', form)
+  emit('save-setting', form)
 }
 </script>
 
@@ -68,7 +67,7 @@ function submitSettingForm(form) {
     </div>
 
     <div class="editor-toolbar__group">
-      <el-button :icon="StarFilled" @click="aIgenderateVisible = true">AI生成</el-button>
+      <el-button :icon="StarFilled" @click="aiGenderateVisible = true">AI生成</el-button>
       <el-button :icon="Setting" @click="settingVisible = true">设置</el-button>
       <el-button type="primary" plain :loading="saving" @click="emit('save')">保存</el-button>
       <el-button type="primary" :icon="Download" :loading="exporting" @click="emit('export')">导出</el-button>
@@ -76,7 +75,7 @@ function submitSettingForm(form) {
   </header>
 
   <el-dialog
-    v-model="aIgenderateVisible"
+    v-model="aiGenderateVisible"
     title="AI生成简历"
     width="30%"
   >
