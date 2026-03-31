@@ -40,13 +40,7 @@ function createEmptyContent() {
     researches: [],
     awards: [],
     portfolios: [],
-    otherExperiences: [],
-    customSections: [
-      createCustomSection('研究经历'),
-      createCustomSection('荣誉奖项'),
-      createCustomSection('作品集'),
-      createCustomSection('其他经历')
-    ]
+    otherExperiences: []
   }
 }
 
@@ -71,21 +65,6 @@ function syncExtendedCollections(content) {
     city: next.basicInfo?.city ?? next.basicInfo?.location ?? '',
     desiredPosition: next.basicInfo?.desiredPosition ?? next.basicInfo?.title ?? ''
   }
-
-  const customSections = Array.isArray(next.customSections) ? next.customSections : []
-  const findSection = (title) => customSections.find((item) => item.title === title)
-  next.researches = Array.isArray(next.researches) ? next.researches : clone(findSection('研究经历')?.items || [])
-  next.awards = Array.isArray(next.awards) ? next.awards : clone(findSection('荣誉奖项')?.items || [])
-  next.portfolios = Array.isArray(next.portfolios) ? next.portfolios : clone(findSection('作品集')?.items || [])
-  next.otherExperiences = Array.isArray(next.otherExperiences) ? next.otherExperiences : clone(findSection('其他经历')?.items || [])
-
-  next.customSections = [
-    createCustomSection('研究经历', clone(next.researches || [])),
-    createCustomSection('荣誉奖项', clone(next.awards || [])),
-    createCustomSection('作品集', clone(next.portfolios || [])),
-    createCustomSection('其他经历', clone(next.otherExperiences || []))
-  ]
-
   return next
 }
 
@@ -122,7 +101,8 @@ export const useAppStore = defineStore('app', () => {
   const editorActiveModuleTab = ref('basicInfo')
   const editorRightTab = ref('preview')
   const moduleConfig = ref(createDefaultModuleConfig())
-  const aiSettings = reactive({ jobTitle: '', jd: '', tone: '专业、简洁、结果导向', experience: '', autoSave: false, appearance: 'dark' })
+  const aiSettings = reactive({ jobTitle: '', jd: '', tone: '专业、简洁、结果导向', experience: '' })
+  const appSettings = reactive({ baseUrl: '', apiKey: ''})
   const resumeStyleOptions = reactive(createDefaultStyleOptions())
 
   const activeDocument = computed(() => documents.value.find((item) => item.id === activeDocumentId.value) || null)
@@ -146,6 +126,8 @@ export const useAppStore = defineStore('app', () => {
   }
 
   function isDraftDirty() {
+    console.log("current: " , JSON.stringify(syncExtendedCollections(editorDraft.value)))
+    console.log("last: ", lastSavedDraft.value)
     return JSON.stringify(syncExtendedCollections(editorDraft.value)) !== lastSavedDraft.value
   }
 
@@ -155,9 +137,9 @@ export const useAppStore = defineStore('app', () => {
       await ElMessageBox.confirm('当前有未保存的修改，是否先保存？', '未保存的修改', {
         distinguishCancelAndClose: true,
         confirmButtonText: '保存后继续',
-        cancelButtonText: '直接切换',
+        cancelButtonText: '忽略',
         closeOnClickModal: false,
-        closeOnPressEscape: false,
+        closeOnPressEscape: false,  
         type: 'warning'
       })
       await saveCurrentSnapshot('manual')
@@ -189,6 +171,8 @@ export const useAppStore = defineStore('app', () => {
     ui.loading = true
     try {
       const state = await appApi.getAppState()
+      const setting = await appApi.getSetting()
+      console.log(setting)
       documents.value = state.documents || []
       templates.value = state.templates?.length ? state.templates : templateOptions
       if (state.activeDocument) {
@@ -197,6 +181,7 @@ export const useAppStore = defineStore('app', () => {
         const payload = await appApi.createDocument('前端简历_2026')
         applyPayload(payload)
       }
+      Object.assign(appSettings, setting)
     } finally {
       ui.loading = false
     }
@@ -231,7 +216,7 @@ export const useAppStore = defineStore('app', () => {
     if (activeDocumentId.value === documentId) {
       if (documents.value[0]) {
         await openDocument(documents.value[0].id)
-      } else {
+      }else {
         await createDocument('新的简历文档')
       }
     }
@@ -310,6 +295,7 @@ export const useAppStore = defineStore('app', () => {
   async function generateResume(form = aiSettings) {
     if (!activeDocumentId.value || !activeBranchId.value) return
     ui.generating = true
+    console.log(form)
     try {
       Object.assign(aiSettings, form)
       const result = await appApi.generateResume({
@@ -336,6 +322,17 @@ export const useAppStore = defineStore('app', () => {
       pdf.save(outputPath)
     } else {
       ElMessage.error('导出失败')
+    }
+  }
+
+  async function saveSetting(form = appSettings) {
+    try {
+      Object.assign(appSettings, form)
+      const result = await appApi.saveSetting(form)
+      console.log(result)
+      ElMessage.success('设置已保存')
+    } catch (error) {
+      ElMessage.error('保存失败')
     }
   }
 
@@ -404,7 +401,7 @@ export const useAppStore = defineStore('app', () => {
       let heightLeft = imgHeight
       let position = 0
       const pageHeight = 297
-      const tolerance = 2
+      const tolerance = 5
 
       pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST')
       heightLeft -= pageHeight
@@ -436,7 +433,9 @@ export const useAppStore = defineStore('app', () => {
     currentPage.value = 'editor'
   }
 
-  function goToDocumentsPage() {
+  async function goToDocumentsPage() {
+    const canProceed = await confirmDiscardOrSaveDraft()
+    if (!canProceed) return
     currentPage.value = 'documents'
   }
 
@@ -480,6 +479,10 @@ export const useAppStore = defineStore('app', () => {
 
   function updateAiSettings(patch) {
     Object.assign(aiSettings, patch || {})
+  }
+
+  function upadteAppSettings(patch) {
+    Object.assign(ui, patch || {})
   }
 
   function renameModule(id, label) {
@@ -526,6 +529,7 @@ export const useAppStore = defineStore('app', () => {
     moduleConfig,
     resumeStyleOptions,
     aiSettings,
+    appSettings,
     activeDocument,
     isDraftDirty,
     activeBranch,
@@ -554,9 +558,11 @@ export const useAppStore = defineStore('app', () => {
     setEditorRightTab,
     updateResumeStyleOptions,
     updateAiSettings,
+    upadteAppSettings,
     resetModuleConfig,
     renameModule,
     toggleModuleVisibility,
-    moveModule
+    moveModule,
+    saveSetting
   }
 })

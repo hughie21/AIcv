@@ -19,6 +19,7 @@ type App struct {
 	snapshotService *service.SnapshotService
 	aiService       *service.AIService
 	exportService   *service.ExportService
+	settingService  *service.SettingService
 }
 
 func NewApp() *App {
@@ -33,6 +34,7 @@ func NewApp() *App {
 		snapshotService: service.NewSnapshotService(state.Store),
 		aiService:       service.NewAIService(),
 		exportService:   service.NewExportService(),
+		settingService:  service.NewSettingService(state.Store),
 	}
 }
 
@@ -158,4 +160,20 @@ func (a *App) SaveFileDialog(name string) (string, error) {
 		return "", err
 	}
 	return saved, nil
+}
+
+func (a *App) SaveSetting(input models.AppSettings) error {
+	err := a.settingService.SaveSettings(&input)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (a *App) GetSetting() (models.AppSettings, error) {
+	setting, err := a.settingService.GetSettings()
+	if err != nil {
+		return models.AppSettings{}, err
+	}
+	return *setting, nil
 }

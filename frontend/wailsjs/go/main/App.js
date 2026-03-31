@@ -38,6 +38,10 @@ export function GetDocument(arg1) {
   return window['go']['main']['App']['GetDocument'](arg1);
 }
 
+export function GetSetting() {
+  return window['go']['main']['App']['GetSetting']();
+}
+
 export function ListBranches(arg1) {
   return window['go']['main']['App']['ListBranches'](arg1);
 }
@@ -64,6 +68,10 @@ export function RestoreSnapshot(arg1, arg2, arg3) {
 
 export function SaveFileDialog(arg1) {
   return window['go']['main']['App']['SaveFileDialog'](arg1);
+}
+
+export function SaveSetting(arg1) {
+  return window['go']['main']['App']['SaveSetting'](arg1);
 }
 
 export function SaveSnapshot(arg1) {

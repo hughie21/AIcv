@@ -36,6 +36,17 @@ func (s *FilesystemStore) Ensure() error {
 	if errors.Is(err, os.ErrNotExist) {
 		return s.writeJSON(s.indexPath(), documentIndex{Documents: []models.DocumentMeta{}})
 	}
+
+	_, err = os.Stat(s.settingPath())
+	if errors.Is(err, os.ErrNotExist) {
+		defaultSettings := models.AppSettings{
+			BaseUrl: "",
+			ApiKey:  "",
+		}
+		if err := s.writeJSON(s.settingPath(), defaultSettings); err != nil {
+			return err
+		}
+	}
 	return err
 }
 
@@ -45,6 +56,10 @@ func (s *FilesystemStore) indexPath() string {
 
 func (s *FilesystemStore) documentDir(documentID string) string {
 	return filepath.Join(s.root, "documents", documentID)
+}
+
+func (s *FilesystemStore) settingPath() string {
+	return filepath.Join(s.root, "settings.json")
 }
 
 func (s *FilesystemStore) metaPath(documentID string) string {
@@ -201,6 +216,25 @@ func (s *FilesystemStore) ListSnapshots(documentID string) ([]models.Snapshot, e
 		snapshots = append(snapshots, snapshot)
 	}
 	return snapshots, nil
+}
+
+func (s *FilesystemStore) SaveSettings(settings models.AppSettings) error {
+	return s.writeJSON(s.settingPath(), settings)
+}
+
+func (s *FilesystemStore) GetSettings() (models.AppSettings, error) {
+	var settings models.AppSettings
+	_, err := os.Stat(s.settingPath())
+	if os.IsNotExist(err) {
+		return models.AppSettings{
+			BaseUrl: "",
+			ApiKey:  "",
+		}, nil
+	}
+	if err := s.readJSON(s.settingPath(), &settings); err != nil {
+		return models.AppSettings{}, err
+	}
+	return settings, nil
 }
 
 func (s *FilesystemStore) readJSON(path string, dest any) error {

@@ -23,8 +23,6 @@ const sections = computed(() => {
   }
   return (props.resume.orderedModules || []).map((item) => map[item.id]).filter((item) => item?.items?.length)
 })
-
-console.log(props.resume)
 </script>
 
 <template>

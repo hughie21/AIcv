@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { ArrowLeft, RefreshLeft, Share, Setting, Download, Close, Delete } from '@element-plus/icons-vue'
+import { ArrowLeft, RefreshLeft, Share, Setting, Download, Delete, StarFilled } from '@element-plus/icons-vue'
 import GenerateResumeDrawer from './GenerateResumeDrawer.vue'
+import AppSetting from './Setting.vue'
 
 const props = defineProps({
   documentName: { type: String, default: '' },
@@ -10,12 +11,23 @@ const props = defineProps({
   saving: { type: Boolean, default: false },
   exporting: { type: Boolean, default: false },
   aiSettings: { type: Object, required: true },
+  appSettings: {type: Object, required: true},
   loading: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['back', 'revert', 'create-branch', 'switch-branch', 'save', 'export', 'generate', 'update-ai-settings', 'delete-branch'])
+const emit = defineEmits(['back', 'revert', 'create-branch', 'switch-branch', 'save', 'export', 'generate', 'update-ai-settings', 'update-app-settings','delete-branch', 'save-setting'])
 const branchLabel = computed(() => props.activeBranch?.name || 'main')
-const aIgenderate = ref(false);
+const aIgenderateVisible = ref(false);
+const settingVisible = ref(false);
+
+function submitAiGenerateForm(form) {
+  aIgenderateVisible.value = false
+  emit('generate', form)
+}
+function submitSettingForm(form) {
+  settingVisible.value = false
+  emit('update-app-settings', form)
+}
 </script>
 
 <template>
@@ -33,6 +45,7 @@ const aIgenderate = ref(false);
               v-for="branch in branches"
               :key="branch.id"
               @click="emit('switch-branch', branch.id)"
+              :disabled="branch.id === activeBranch?.id"
             >
               <div class="branch-item">
                 <span @click.stop="emit('switch-branch', branch.id)">切换到 {{ branch.name }}</span>
@@ -55,22 +68,35 @@ const aIgenderate = ref(false);
     </div>
 
     <div class="editor-toolbar__group">
-      <el-button :icon="Setting" @click="aIgenderate = true">AI生成</el-button>
+      <el-button :icon="StarFilled" @click="aIgenderateVisible = true">AI生成</el-button>
+      <el-button :icon="Setting" @click="settingVisible = true">设置</el-button>
       <el-button type="primary" plain :loading="saving" @click="emit('save')">保存</el-button>
       <el-button type="primary" :icon="Download" :loading="exporting" @click="emit('export')">导出</el-button>
     </div>
   </header>
 
   <el-dialog
-    v-model="aIgenderate"
+    v-model="aIgenderateVisible"
     title="AI生成简历"
     width="30%"
   >
     <GenerateResumeDrawer
       :loading="loading"
       :settings="aiSettings"
-      @submit="emit('generate', $event)"
+      @submit="submitAiGenerateForm($event)"
       @update:settings="emit('update-ai-settings', $event)"
+    />
+  </el-dialog>
+
+  <el-dialog
+    v-model="settingVisible"
+    title="设置"
+    width="30%"
+  >
+    <AppSetting
+      :settings="appSettings"
+      @submit="submitSettingForm($event)"
+      @update:settings="emit('update-app-settings', $event)"
     />
   </el-dialog>
 </template>

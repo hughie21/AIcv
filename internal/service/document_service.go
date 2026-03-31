@@ -140,7 +140,7 @@ func defaultResumeContent(name string) models.ResumeContent {
 			Role:      "前端工程师",
 			Location:  "上海",
 			StartDate: "2022-01",
-			EndDate:   "至今",
+			EndDate:   "2023-06",
 			Achievements: []string{
 				"负责核心业务系统的前端架构设计与实现。",
 				"推动组件化建设，提升研发效率与一致性。",
@@ -166,11 +166,6 @@ func defaultResumeContent(name string) models.ResumeContent {
 			ID:    uuid.NewString(),
 			Name:  "技术栈",
 			Items: []string{"Vue 3", "JavaScript", "Go", "Wails"},
-		}},
-		CustomSections: []models.CustomSection{{
-			ID:    uuid.NewString(),
-			Title: "证书 / 其他",
-			Items: []any{"可在此补充证书、获奖、开源经历等"},
 		}},
 	}
 }

@@ -6,7 +6,6 @@ import { getDisplayResume } from '../utils/resumeDisplay'
 import EditorToolbar from '../components/editor/EditorToolbar.vue'
 import ResumeEditor from '../components/editor/ResumeEditor.vue'
 import EditorPreviewStylePanel from '../components/editor/EditorPreviewStylePanel.vue'
-import { appApi } from '../api/wails'
 
 const store = useAppStore()
 const previewRef = ref(null)
@@ -53,8 +52,8 @@ async function exportCurrent() {
       :saving="store.ui.saving"
       :exporting="store.ui.exporting"
       :ai-settings="store.aiSettings"
+      :app-settings="store.appSettings"
       :loading="store.ui.generating"
-      :exportOptions="store.exportOptions"
       @back="store.goToDocumentsPage"
       @revert="store.revertToLastSnapshot"
       @create-branch="promptBranchCreate"
@@ -62,9 +61,10 @@ async function exportCurrent() {
       @save="store.saveCurrentSnapshot('manual')"
       @export="exportCurrent"
       @generate="store.generateResume"
+      @save-setting="store.saveSetting"
       @update-ai-settings="store.updateAiSettings"
+      @update-app-settings="store.updateAppSettings"
       @delete-branch="deleteBranch"
-      @update:export-options="updateExportOptions"
     />
 
     <div class="editor-layout">

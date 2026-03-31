@@ -2,15 +2,20 @@ package service
 
 import (
 	"fmt"
+	"net/http"
 	"strings"
 
 	"aicv/internal/models"
 )
 
-type AIService struct{}
+type AIService struct {
+	client *http.Client
+}
 
 func NewAIService() *AIService {
-	return &AIService{}
+	return &AIService{
+		client: &http.Client{},
+	}
 }
 
 func (s *AIService) Generate(input models.GenerateResumeInput) models.ResumeContent {
@@ -44,7 +49,7 @@ func (s *AIService) Generate(input models.GenerateResumeInput) models.ResumeCont
 			Role:      title,
 			Location:  "中国",
 			StartDate: "2023-01",
-			EndDate:   "至今",
+			EndDate:   "2023-12",
 			Achievements: []string{
 				"围绕岗位需求提炼最相关的业务结果与指标，增强简历匹配度。",
 				"将原始经历改写为结果导向表达，突出影响范围、复杂度与协作价值。",
@@ -70,11 +75,6 @@ func (s *AIService) Generate(input models.GenerateResumeInput) models.ResumeCont
 			ID:    "ai-skill-1",
 			Name:  "岗位匹配技能",
 			Items: []string{"需求分析", "内容重写", "简历结构化", "结果导向表达"},
-		}},
-		CustomSections: []models.CustomSection{{
-			ID:    "ai-custom-1",
-			Title: "JD 关键词",
-			Items: []any{truncate(input.JD, 120), truncate(input.Experience, 120), defaultTone(input.Tone)},
 		}},
 	}
 }

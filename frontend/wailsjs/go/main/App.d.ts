@@ -20,6 +20,8 @@ export function GetAppState():Promise<models.InitialAppState>;
 
 export function GetDocument(arg1:string):Promise<models.DocumentPayload>;
 
+export function GetSetting():Promise<models.AppSettings>;
+
 export function ListBranches(arg1:string):Promise<Array<models.ResumeBranch>>;
 
 export function ListDocuments():Promise<Array<models.DocumentMeta>>;
@@ -33,6 +35,8 @@ export function RenameDocument(arg1:string,arg2:string):Promise<void>;
 export function RestoreSnapshot(arg1:string,arg2:string,arg3:string):Promise<models.DocumentPayload>;
 
 export function SaveFileDialog(arg1:string):Promise<string>;
+
+export function SaveSetting(arg1:models.AppSettings):Promise<void>;
 
 export function SaveSnapshot(arg1:models.SaveSnapshotInput):Promise<models.Snapshot>;
 

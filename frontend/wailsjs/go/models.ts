@@ -1,5 +1,19 @@
 export namespace models {
 	
+	export class AppSettings {
+	    baseUrl: string;
+	    apiKey: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AppSettings(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.baseUrl = source["baseUrl"];
+	        this.apiKey = source["apiKey"];
+	    }
+	}
 	export class AwardEntry {
 	    id: string;
 	    date: string;
@@ -56,22 +70,6 @@ export namespace models {
 	        this.desiredCity = source["desiredCity"];
 	        this.desiredPosition = source["desiredPosition"];
 	        this.desiredSalary = source["desiredSalary"];
-	    }
-	}
-	export class CustomSection {
-	    id: string;
-	    title: string;
-	    items: any[];
-	
-	    static createFrom(source: any = {}) {
-	        return new CustomSection(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.id = source["id"];
-	        this.title = source["title"];
-	        this.items = source["items"];
 	    }
 	}
 	export class DocumentMeta {
@@ -265,7 +263,6 @@ export namespace models {
 	    awards: AwardEntry[];
 	    portfolios: PortfolioEntry[];
 	    otherExperiences: OtherExperience[];
-	    customSections: CustomSection[];
 	
 	    static createFrom(source: any = {}) {
 	        return new ResumeContent(source);
@@ -283,7 +280,6 @@ export namespace models {
 	        this.awards = this.convertValues(source["awards"], AwardEntry);
 	        this.portfolios = this.convertValues(source["portfolios"], PortfolioEntry);
 	        this.otherExperiences = this.convertValues(source["otherExperiences"], OtherExperience);
-	        this.customSections = this.convertValues(source["customSections"], CustomSection);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

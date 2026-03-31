@@ -11,7 +11,6 @@ type ResumeContent struct {
 	Awards           []AwardEntry      `json:"awards"`
 	Portfolios       []PortfolioEntry  `json:"portfolios"`
 	OtherExperiences []OtherExperience `json:"otherExperiences"`
-	CustomSections   []CustomSection   `json:"customSections"`
 }
 
 type BasicInfo struct {
@@ -194,4 +193,9 @@ type InitialAppState struct {
 	Documents      []DocumentMeta   `json:"documents"`
 	ActiveDocument *DocumentPayload `json:"activeDocument"`
 	Templates      []TemplateMeta   `json:"templates"`
+}
+
+type AppSettings struct {
+	BaseUrl string `json:"baseUrl"`
+	ApiKey  string `json:"apiKey"`
 }

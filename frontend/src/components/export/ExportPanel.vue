@@ -10,7 +10,6 @@ function updateExportOptions(key, value) {
   emit('update:exportOptions', { ...props.exportOptions, [key]: value })
 }
 
-console.log(props.exportOptions)
 </script>
 
 <template>

@@ -15,14 +15,16 @@ const host = ref(null)
 const page = ref(null)
 const showOverflowDivider = ref(false)
 const showOverContentTip = ref(false)
+const contentHeight = ref(0)
 let resizeObserver = null
+
 
 const styleConfig = {
   moduleGap: { min: 8, max: 32, step: 2 },
   lineHeight: { min: 1.1, max: 2, step: 0.1 },
   fontSize: { min: 12, max: 16, step: 1 },
   pageMargin: { min: 12, max: 40, step: 2 },
-  a4TotalHeight: 1123, // A4纸总高度(px)
+  a4TotalHeight: 1160, // A4纸总高度(px)
   heightTolerance: 5   // 像素容错值，避免微小误差误判
 }
 
@@ -56,11 +58,24 @@ async function waitForRender() {
 async function getContentHeight() {
   await nextTick()
   const contentEl = page.value?.querySelector('.resume-template')
-  return contentEl ? contentEl.offsetHeight : 0
+  if (!contentEl) {
+    contentHeight.value = 0
+    return 0
+  }
+  
+  // 获取计算后的样式
+  const computedStyle = window.getComputedStyle(contentEl)
+  const paddingTop = parseFloat(computedStyle.paddingTop)
+  const paddingBottom = parseFloat(computedStyle.paddingBottom)
+  
+  // 实际内容高度 = 总高度 - 上下 padding
+  const height = contentEl.scrollHeight - paddingTop - paddingBottom
+  contentHeight.value = height // 存储高度值
+  return height
 }
 
 function getAvailableHeight() {
-  return styleConfig.a4TotalHeight - 2 * props.styleOptions.pageMargin
+  return styleConfig.a4TotalHeight - props.styleOptions.pageMargin
 }
 
 async function adjustToOnePage() {
@@ -71,7 +86,7 @@ async function adjustToOnePage() {
   const currentHeight = await getContentHeight()
   const availableHeight = getAvailableHeight()
 
-  // 内容本身就小于一页，直接退出，不调整、不提示
+  // 内容本身就小于一页，直接退出
   if (currentHeight <= availableHeight + styleConfig.heightTolerance) {
     calculating.value = false
     return
@@ -129,7 +144,8 @@ async function updateOverflowState() {
   await nextTick()
   const currentHeight = await getContentHeight()
   const availableHeight = getAvailableHeight()
-  showOverflowDivider.value = currentHeight > availableHeight + styleConfig.heightTolerance
+  // 仅当内容高度超过可用高度+容错值时，标记为溢出
+  showOverflowDivider.value = currentHeight > (availableHeight + styleConfig.heightTolerance)
 
   if (props.styleOptions.onePageMode) {
     await adjustToOnePage()
@@ -262,11 +278,7 @@ defineExpose({ getHtml, getResumeElement, waitForRender })
       <div class="a4-preview-frame">
         <div ref="host" class="a4-preview-page" :class="{ 'is-compact': styleOptions.onePageMode }">
           <div ref="page" class="a4-preview-page__content">
-            <ResumePreview :resume="resume" :selected-template="selectedTemplate" :style-options="styleOptions" />
-
-            <div v-if="showOverflowDivider && !styleOptions.onePageMode" class="overflow-tip">
-              <span>超出 A4 一页范围</span>
-            </div>
+            <ResumePreview :resume="resume" :is-overflow="showOverflowDivider" :content-height="contentHeight" :selected-template="selectedTemplate" :style-options="styleOptions" />
           </div>
         </div>
       </div>

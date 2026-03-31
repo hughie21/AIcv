@@ -22,8 +22,7 @@ defineExpose({ getHtml })
   <section class="document-preview-pane card-surface">
     <div class="documents-pane__header">
       <div>
-        <h2 class="section-title">只读预览</h2>
-        <p class="section-caption">{{ documentName || '请选择左侧文档进行预览' }}</p>
+        <h2 class="section-title">{{ documentName || '请选择左侧文档进行预览' }}</h2>
       </div>
     </div>
 

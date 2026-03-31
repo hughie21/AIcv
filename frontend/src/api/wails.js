@@ -8,6 +8,7 @@ function callApp(method, ...args) {
 
 export const appApi = {
   getAppState: () => callApp('GetAppState'),
+  getSetting: () => callApp('GetSetting'),
   getDocument: (documentId) => callApp('GetDocument', documentId),
   createDocument: (name) => callApp('CreateDocument', name),
   renameDocument: (id, name) => callApp('RenameDocument', id, name),
@@ -23,4 +24,5 @@ export const appApi = {
   generateResume: (payload) => callApp('GenerateResume', payload),
   exportPdf: (payload) => callApp('ExportPDF', payload),
   saveFileDialog: (payload) => callApp('SaveFileDialog', payload),
+  saveSetting: (payload) => callApp('SaveSetting', payload)
 }

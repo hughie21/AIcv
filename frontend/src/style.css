@@ -239,9 +239,8 @@ select {
 
 .a4-preview-page {
   position: relative;
-  width: 794px;
+  width: 800px;
   min-width: 794px;
-  height: 1123px;
   background: #ffffff;
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
@@ -256,13 +255,13 @@ select {
 }
 
 .a4-preview-page__content {
-  height: 1123px;
   overflow-y: auto;
   box-sizing: border-box;
 }
 
 .a4-preview-page .resume-template {
-  min-height: 1123px;
+  display: flex;
+  flex-direction: column;
   border-radius: 0;
 }
 
@@ -341,6 +340,7 @@ select {
   min-height: 100%;
   font-size: var(--resume-font-size, 14px);
   line-height: var(--resume-line-height, 1.6);
+  overflow:hidden;
 }
 
 .resume-template h1,
@@ -354,6 +354,7 @@ select {
   /* border-bottom: 1px solid #dbe3ef; */
   padding-bottom: 16px;
   margin-bottom: var(--resume-section-gap, 18px);
+  margin-bottom: 30px;
 }
 
 .resume-template h1 {
