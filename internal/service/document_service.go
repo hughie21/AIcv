@@ -1,7 +1,6 @@
 package service
 
 import (
-	"fmt"
 	"sort"
 	"strings"
 	"time"
@@ -56,13 +55,15 @@ func (s *DocumentService) CreateDocument(name string) (models.DocumentPayload, e
 		UpdatedAt:      now,
 	}
 	snapshot := models.Snapshot{
-		ID:         snapshotID,
-		DocumentID: docID,
-		BranchID:   branchID,
-		CreatedAt:  now,
-		Source:     "manual",
-		TemplateID: "minimal",
-		Content:    content,
+		ID:           snapshotID,
+		DocumentID:   docID,
+		BranchID:     branchID,
+		CreatedAt:    now,
+		Source:       "manual",
+		TemplateID:   "minimal",
+		StyleOptions: defaultResumeStyleOptions(),
+		ModuleConfig: defaultModuleConfig(),
+		Content:      content,
 	}
 	if err := s.store.SaveDocumentMeta(doc); err != nil {
 		return models.DocumentPayload{}, err
@@ -73,7 +74,7 @@ func (s *DocumentService) CreateDocument(name string) (models.DocumentPayload, e
 	if err := s.store.SaveSnapshot(snapshot); err != nil {
 		return models.DocumentPayload{}, err
 	}
-	return models.DocumentPayload{Document: doc, Branches: []models.ResumeBranch{branch}, Snapshots: []models.Snapshot{snapshot}, CurrentBranch: branch, Content: content}, nil
+	return models.DocumentPayload{Document: doc, Branches: []models.ResumeBranch{branch}, Snapshots: []models.Snapshot{snapshot}, CurrentBranch: branch, TemplateID: snapshot.TemplateID, StyleOptions: snapshot.StyleOptions, ModuleConfig: snapshot.ModuleConfig, Content: content}, nil
 }
 
 func (s *DocumentService) RenameDocument(id string, name string) error {
@@ -127,7 +128,8 @@ func (s *DocumentService) GetDocument(id string) (models.DocumentPayload, error)
 	if err != nil {
 		return models.DocumentPayload{}, err
 	}
-	return models.DocumentPayload{Document: doc, Branches: branches, Snapshots: snapshots, CurrentBranch: current, Content: head.Content}, nil
+	head = hydrateSnapshot(head)
+	return models.DocumentPayload{Document: doc, Branches: branches, Snapshots: snapshots, CurrentBranch: current, TemplateID: head.TemplateID, StyleOptions: head.StyleOptions, ModuleConfig: head.ModuleConfig, Content: head.Content}, nil
 }
 
 func defaultResumeContent(name string) models.ResumeContent {
@@ -170,9 +172,34 @@ func defaultResumeContent(name string) models.ResumeContent {
 	}
 }
 
-func ValidateDocumentID(id string) error {
-	if strings.TrimSpace(id) == "" {
-		return fmt.Errorf("document id is required")
+
+func defaultResumeStyleOptions() models.ResumeStyleOptions {
+	return models.ResumeStyleOptions{
+		OnePageMode:  false,
+		ModuleGap:    18,
+		LineHeight:   1.6,
+		PageMargin:   24,
+		InfoStyle:    "text",
+		ThemeColor:   "#2563eb",
+		HeadingStyle: "bar",
+		DateFormat:   "ym",
+		DateAlign:    "right",
+		FontSize:     14,
 	}
-	return nil
+}
+
+func defaultModuleConfig() []models.ModuleConfigItem {
+	ids := []string{"basicInfo", "education", "experiences", "projects", "researches", "awards", "portfolios", "otherExperiences", "summary"}
+	labels := []string{"基本信息", "教育经历", "工作经历", "项目经历", "研究经历", "荣誉奖项", "作品集", "其他经历", "个人总结"}
+	result := make([]models.ModuleConfigItem, 0, len(ids))
+	for idx := range ids {
+		result = append(result, models.ModuleConfigItem{
+			ID:        ids[idx],
+			Label:     labels[idx],
+			Visible:   true,
+			Removable: ids[idx] != "basicInfo",
+			Order:     idx,
+		})
+	}
+	return result
 }

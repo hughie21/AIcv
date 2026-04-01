@@ -155,30 +155,58 @@ type ResumeBranch struct {
 	UpdatedAt      string `json:"updatedAt"`
 }
 
+type ModuleConfigItem struct {
+	ID        string `json:"id"`
+	Label     string `json:"label"`
+	Visible   bool   `json:"visible"`
+	Removable bool   `json:"removable"`
+	Order     int    `json:"order"`
+}
+
+type ResumeStyleOptions struct {
+	OnePageMode  bool     `json:"onePageMode"`
+	ModuleGap    int      `json:"moduleGap"`
+	LineHeight   float64  `json:"lineHeight"`
+	PageMargin   int      `json:"pageMargin"`
+	InfoStyle    string   `json:"infoStyle"`
+	ThemeColor   string   `json:"themeColor"`
+	HeadingStyle string   `json:"headingStyle"`
+	DateFormat   string   `json:"dateFormat"`
+	DateAlign    string   `json:"dateAlign"`
+	FontSize     int      `json:"fontSize"`
+}
+
 type Snapshot struct {
-	ID         string        `json:"id"`
-	DocumentID string        `json:"documentId"`
-	BranchID   string        `json:"branchId"`
-	CreatedAt  string        `json:"createdAt"`
-	Source     string        `json:"source"`
-	TemplateID string        `json:"templateId"`
-	Content    ResumeContent `json:"content"`
+	ID           string             `json:"id"`
+	DocumentID   string             `json:"documentId"`
+	BranchID     string             `json:"branchId"`
+	CreatedAt    string             `json:"createdAt"`
+	Source       string             `json:"source"`
+	TemplateID   string             `json:"templateId"`
+	StyleOptions ResumeStyleOptions `json:"styleOptions"`
+	ModuleConfig []ModuleConfigItem `json:"moduleConfig"`
+	Content      ResumeContent      `json:"content"`
 }
 
 type DocumentPayload struct {
-	Document      DocumentMeta   `json:"document"`
-	Branches      []ResumeBranch `json:"branches"`
-	Snapshots     []Snapshot     `json:"snapshots"`
-	CurrentBranch ResumeBranch   `json:"currentBranch"`
-	Content       ResumeContent  `json:"content"`
+	Document      DocumentMeta        `json:"document"`
+	Branches      []ResumeBranch      `json:"branches"`
+	Snapshots     []Snapshot          `json:"snapshots"`
+	CurrentBranch ResumeBranch        `json:"currentBranch"`
+	TemplateID    string              `json:"templateId"`
+	StyleOptions  ResumeStyleOptions  `json:"styleOptions"`
+	ModuleConfig  []ModuleConfigItem  `json:"moduleConfig"`
+	Content       ResumeContent       `json:"content"`
 }
 
 type SaveSnapshotInput struct {
-	DocumentID string        `json:"documentId"`
-	BranchID   string        `json:"branchId"`
-	Source     string        `json:"source"`
-	TemplateID string        `json:"templateId"`
-	Content    ResumeContent `json:"content"`
+	DocumentID   string             `json:"documentId"`
+	BranchID     string             `json:"branchId"`
+	Source       string             `json:"source"`
+	TemplateID   string             `json:"templateId"`
+	StyleOptions ResumeStyleOptions `json:"styleOptions"`
+	ModuleConfig []ModuleConfigItem `json:"moduleConfig"`
+	Content      ResumeContent      `json:"content"`
 }
 
 type GenerateResumeInput struct {

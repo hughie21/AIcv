@@ -62,16 +62,16 @@ const sections = computed(() => {
 
       <article v-else-if="section.id === 'education'" v-for="item in section.items" :key="item.id" class="resume-entry">
         <div class="resume-entry-header">
-          <strong>{{ [item.school, item.major].filter(Boolean).join(' · ') }}</strong>
+          <strong>{{ [item.school, item.major, item.degree].filter(Boolean).join(' - ') }}</strong>
           <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
         </div>
-        <p v-if="item.degree">{{ item.degree }}</p>
+        <!-- <p v-if="item.degree">{{ item.degree }}</p> -->
         <p v-if="item.campusExperience">{{ item.campusExperience }}</p>
       </article>
 
       <article v-else-if="section.id === 'experiences'" v-for="item in section.items" :key="item.id + '_experiences'" class="resume-entry">
         <div class="resume-entry-header">
-          <strong>{{ [item.role, item.company].filter(Boolean).join(' / ') }}</strong>
+          <strong>{{ [ item.company,item.role].filter(Boolean).join(' - ') }}</strong>
           <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
         </div>
         <p v-if="item.location" class="muted-text">{{ item.location }}</p>
@@ -82,7 +82,7 @@ const sections = computed(() => {
 
       <article v-else-if="section.id === 'projects'" v-for="item in section.items" :key="item.id + '_projects'" class="resume-entry">
         <div class="resume-entry-header">
-          <strong>{{ [item.name, item.role].filter(Boolean).join(' / ') }}</strong>
+          <strong>{{ [item.name, item.role].filter(Boolean).join(' - ') }}</strong>
           <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat)}}</span>
         </div>
         <p v-if="item.description">{{ item.description }}</p>
@@ -94,7 +94,7 @@ const sections = computed(() => {
 
       <article v-else-if="section.id === 'researches'" v-for="item in section.items" :key="item.id + '_researches'" class="resume-entry">
         <div class="resume-entry-header">
-          <strong>{{ [item.name, item.role].filter(Boolean).join(' / ') }}</strong>
+          <strong>{{ [item.name, item.role].filter(Boolean).join(' - ') }}</strong>
           <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
         </div>
         <p v-if="[item.department, item.city].filter(Boolean).length" class="muted-text">{{ [item.department, item.city].filter(Boolean).join(' · ') }}</p>
@@ -118,7 +118,7 @@ const sections = computed(() => {
 
       <article v-else-if="section.id === 'otherExperiences'" v-for="item in section.items" :key="item.id + '_otherExperiences'" class="resume-entry">
         <div class="resume-entry-header">
-          <strong>{{ [item.name, item.role].filter(Boolean).join(' / ') }}</strong>
+          <strong>{{ [item.name, item.role].filter(Boolean).join(' - ') }}</strong>
           <span>{{ item.time }}</span>
         </div>
         <p v-if="[item.department, item.city].filter(Boolean).length" class="muted-text">{{ [item.department, item.city].filter(Boolean).join(' · ') }}</p>

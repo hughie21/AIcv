@@ -302,6 +302,56 @@ export namespace models {
 		    return a;
 		}
 	}
+	export class ModuleConfigItem {
+	    id: string;
+	    label: string;
+	    visible: boolean;
+	    removable: boolean;
+	    order: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ModuleConfigItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.label = source["label"];
+	        this.visible = source["visible"];
+	        this.removable = source["removable"];
+	        this.order = source["order"];
+	    }
+	}
+	export class ResumeStyleOptions {
+	    onePageMode: boolean;
+	    moduleGap: number;
+	    lineHeight: number;
+	    pageMargin: number;
+	    infoStyle: string;
+	    themeColor: string;
+	    headingStyle: string;
+	    dateFormat: string;
+	    dateAlign: string;
+	    fontSize: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ResumeStyleOptions(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.onePageMode = source["onePageMode"];
+	        this.moduleGap = source["moduleGap"];
+	        this.lineHeight = source["lineHeight"];
+	        this.pageMargin = source["pageMargin"];
+	        this.infoStyle = source["infoStyle"];
+	        this.themeColor = source["themeColor"];
+	        this.headingStyle = source["headingStyle"];
+	        this.dateFormat = source["dateFormat"];
+	        this.dateAlign = source["dateAlign"];
+	        this.fontSize = source["fontSize"];
+	    }
+	}
 	export class Snapshot {
 	    id: string;
 	    documentId: string;
@@ -309,6 +359,8 @@ export namespace models {
 	    createdAt: string;
 	    source: string;
 	    templateId: string;
+	    styleOptions: ResumeStyleOptions;
+	    moduleConfig: ModuleConfigItem[];
 	    content: ResumeContent;
 	
 	    static createFrom(source: any = {}) {
@@ -323,6 +375,8 @@ export namespace models {
 	        this.createdAt = source["createdAt"];
 	        this.source = source["source"];
 	        this.templateId = source["templateId"];
+	        this.styleOptions = this.convertValues(source["styleOptions"], ResumeStyleOptions);
+	        this.moduleConfig = this.convertValues(source["moduleConfig"], ModuleConfigItem);
 	        this.content = this.convertValues(source["content"], ResumeContent);
 	    }
 	
@@ -371,6 +425,9 @@ export namespace models {
 	    branches: ResumeBranch[];
 	    snapshots: Snapshot[];
 	    currentBranch: ResumeBranch;
+	    templateId: string;
+	    styleOptions: ResumeStyleOptions;
+	    moduleConfig: ModuleConfigItem[];
 	    content: ResumeContent;
 	
 	    static createFrom(source: any = {}) {
@@ -383,6 +440,9 @@ export namespace models {
 	        this.branches = this.convertValues(source["branches"], ResumeBranch);
 	        this.snapshots = this.convertValues(source["snapshots"], Snapshot);
 	        this.currentBranch = this.convertValues(source["currentBranch"], ResumeBranch);
+	        this.templateId = source["templateId"];
+	        this.styleOptions = this.convertValues(source["styleOptions"], ResumeStyleOptions);
+	        this.moduleConfig = this.convertValues(source["moduleConfig"], ModuleConfigItem);
 	        this.content = this.convertValues(source["content"], ResumeContent);
 	    }
 	
@@ -542,11 +602,15 @@ export namespace models {
 	
 	
 	
+	
+	
 	export class SaveSnapshotInput {
 	    documentId: string;
 	    branchId: string;
 	    source: string;
 	    templateId: string;
+	    styleOptions: ResumeStyleOptions;
+	    moduleConfig: ModuleConfigItem[];
 	    content: ResumeContent;
 	
 	    static createFrom(source: any = {}) {
@@ -559,6 +623,8 @@ export namespace models {
 	        this.branchId = source["branchId"];
 	        this.source = source["source"];
 	        this.templateId = source["templateId"];
+	        this.styleOptions = this.convertValues(source["styleOptions"], ResumeStyleOptions);
+	        this.moduleConfig = this.convertValues(source["moduleConfig"], ModuleConfigItem);
 	        this.content = this.convertValues(source["content"], ResumeContent);
 	    }
 	

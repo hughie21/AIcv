@@ -80,6 +80,21 @@ function createDefaultStyleOptions() {
   }
 }
 
+function normalizeStyleOptions(value) {
+  return {
+    ...createDefaultStyleOptions(),
+    ...(value || {}),
+    originalStyle: null
+  }
+}
+
+function normalizeModuleConfig(value) {
+  if (Array.isArray(value) && value.length) {
+    return value.map((item) => ({ ...item }))
+  }
+  return createDefaultModuleConfig()
+}
+
 export const useAppStore = defineStore('app', () => {
   const documents = ref([])
   const branches = ref([])
@@ -157,6 +172,9 @@ export const useAppStore = defineStore('app', () => {
     branches.value = payload.branches || []
     snapshots.value = payload.snapshots || []
     activeBranchId.value = payload.currentBranch?.id || payload.branches?.[0]?.id || ''
+    selectedTemplate.value = payload.templateId || selectedTemplate.value || 'minimal'
+    Object.assign(resumeStyleOptions, normalizeStyleOptions(payload.styleOptions))
+    moduleConfig.value = normalizeModuleConfig(payload.moduleConfig)
     syncDraftBaseline(payload.content || createEmptyContent())
     if (payload.currentBranch?.id) currentPage.value = currentPage.value
   }
@@ -260,6 +278,8 @@ export const useAppStore = defineStore('app', () => {
         branchId: activeBranchId.value,
         source,
         templateId: selectedTemplate.value,
+        styleOptions: clone(normalizeStyleOptions(resumeStyleOptions)),
+        moduleConfig: clone(normalizeModuleConfig(moduleConfig.value)),
         content: clone(content)
       })
       snapshots.value.unshift(snapshot)

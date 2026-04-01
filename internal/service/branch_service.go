@@ -150,5 +150,6 @@ func (s *BranchService) SwitchBranch(documentID, branchID string) (models.Docume
 	if err != nil {
 		return models.DocumentPayload{}, err
 	}
-	return models.DocumentPayload{Document: doc, Branches: branches, Snapshots: snapshots, CurrentBranch: selected, Content: head.Content}, nil
+	head = hydrateSnapshot(head)
+	return models.DocumentPayload{Document: doc, Branches: branches, Snapshots: snapshots, CurrentBranch: selected, TemplateID: head.TemplateID, StyleOptions: head.StyleOptions, ModuleConfig: head.ModuleConfig, Content: head.Content}, nil
 }

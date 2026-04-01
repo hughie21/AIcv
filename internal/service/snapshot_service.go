@@ -38,14 +38,17 @@ func (s *SnapshotService) ListSnapshots(documentID, branchID string) ([]models.S
 func (s *SnapshotService) SaveSnapshot(input models.SaveSnapshotInput) (models.Snapshot, error) {
 	now := time.Now().Format(time.RFC3339)
 	snapshot := models.Snapshot{
-		ID:         uuid.NewString(),
-		DocumentID: input.DocumentID,
-		BranchID:   input.BranchID,
-		CreatedAt:  now,
-		Source:     input.Source,
-		TemplateID: input.TemplateID,
-		Content:    input.Content,
+		ID:           uuid.NewString(),
+		DocumentID:   input.DocumentID,
+		BranchID:     input.BranchID,
+		CreatedAt:    now,
+		Source:       input.Source,
+		TemplateID:   input.TemplateID,
+		StyleOptions: input.StyleOptions,
+		ModuleConfig: input.ModuleConfig,
+		Content:      input.Content,
 	}
+	snapshot = hydrateSnapshot(snapshot)
 	if err := s.store.SaveSnapshot(snapshot); err != nil {
 		return models.Snapshot{}, err
 	}
@@ -74,6 +77,7 @@ func (s *SnapshotService) RestoreSnapshot(documentID, branchID, snapshotID strin
 	if err != nil {
 		return models.DocumentPayload{}, err
 	}
+	snapshot = hydrateSnapshot(snapshot)
 	branch, err := s.store.GetBranch(documentID, branchID)
 	if err != nil {
 		return models.DocumentPayload{}, err
@@ -95,5 +99,5 @@ func (s *SnapshotService) RestoreSnapshot(documentID, branchID, snapshotID strin
 	if err != nil {
 		return models.DocumentPayload{}, err
 	}
-	return models.DocumentPayload{Document: doc, Branches: branches, Snapshots: snapshots, CurrentBranch: branch, Content: snapshot.Content}, nil
+	return models.DocumentPayload{Document: doc, Branches: branches, Snapshots: snapshots, CurrentBranch: branch, TemplateID: snapshot.TemplateID, StyleOptions: snapshot.StyleOptions, ModuleConfig: snapshot.ModuleConfig, Content: snapshot.Content}, nil
 }
