@@ -162,22 +162,6 @@ export namespace models {
 	        this.detail = source["detail"];
 	    }
 	}
-	export class SkillGroup {
-	    id: string;
-	    name: string;
-	    items: string[];
-	
-	    static createFrom(source: any = {}) {
-	        return new SkillGroup(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.id = source["id"];
-	        this.name = source["name"];
-	        this.items = source["items"];
-	    }
-	}
 	export class EducationEntry {
 	    id: string;
 	    school: string;
@@ -209,8 +193,7 @@ export namespace models {
 	    startDate: string;
 	    endDate: string;
 	    description: string;
-	    highlights: string[];
-	    techStack: string[];
+	    highlights: string;
 	    link: string;
 	
 	    static createFrom(source: any = {}) {
@@ -226,7 +209,6 @@ export namespace models {
 	        this.endDate = source["endDate"];
 	        this.description = source["description"];
 	        this.highlights = source["highlights"];
-	        this.techStack = source["techStack"];
 	        this.link = source["link"];
 	    }
 	}
@@ -237,7 +219,7 @@ export namespace models {
 	    location: string;
 	    startDate: string;
 	    endDate: string;
-	    achievements: string[];
+	    achievements: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Experience(source);
@@ -260,7 +242,6 @@ export namespace models {
 	    experiences: Experience[];
 	    projects: Project[];
 	    education: EducationEntry[];
-	    skills: SkillGroup[];
 	    researches: ResearchEntry[];
 	    awards: AwardEntry[];
 	    portfolios: PortfolioEntry[];
@@ -277,7 +258,6 @@ export namespace models {
 	        this.experiences = this.convertValues(source["experiences"], Experience);
 	        this.projects = this.convertValues(source["projects"], Project);
 	        this.education = this.convertValues(source["education"], EducationEntry);
-	        this.skills = this.convertValues(source["skills"], SkillGroup);
 	        this.researches = this.convertValues(source["researches"], ResearchEntry);
 	        this.awards = this.convertValues(source["awards"], AwardEntry);
 	        this.portfolios = this.convertValues(source["portfolios"], PortfolioEntry);
@@ -646,7 +626,6 @@ export namespace models {
 		    return a;
 		}
 	}
-	
 	
 
 }

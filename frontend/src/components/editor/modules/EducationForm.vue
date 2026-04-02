@@ -1,4 +1,5 @@
 <script setup>
+import Editor from '../RichEditor.vue'
 const props = defineProps({ modelValue: { type: Array, default: () => [] } })
 const emit = defineEmits(['update:modelValue'])
 
@@ -61,7 +62,9 @@ function updateItem(index, key, value) {
             </el-form-item>
           <el-form-item label="专业"><el-input :model-value="item.major" @update:model-value="updateItem(index, 'major', $event)" /></el-form-item>
         </div>
-        <el-form-item label="在校经历"><el-input :model-value="item.campusExperience" type="textarea" :rows="4" @update:model-value="updateItem(index, 'campusExperience', $event)" /></el-form-item>
+        <el-form-item label="在校经历">
+          <Editor :content="item.campusExperience" @update:content="updateItem(index, 'campusExperience', $event)" />
+        </el-form-item>
         <el-button text type="danger" @click="removeItem(index)">删除该项</el-button>
       </el-collapse-item>
     </el-collapse>

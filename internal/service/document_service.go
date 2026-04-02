@@ -137,24 +137,20 @@ func defaultResumeContent(name string) models.ResumeContent {
 		BasicInfo: models.BasicInfo{Name: name, Title: "目标岗位", Email: "name@example.com", Phone: "+86 138-0000-0000", Location: "上海"},
 		Summary:   "在这里填写你的职业亮点、业务成绩和技术优势。",
 		Experiences: []models.Experience{{
-			ID:        uuid.NewString(),
-			Company:   "示例公司",
-			Role:      "前端工程师",
-			Location:  "上海",
-			StartDate: "2022-01",
-			EndDate:   "2023-06",
-			Achievements: []string{
-				"负责核心业务系统的前端架构设计与实现。",
-				"推动组件化建设，提升研发效率与一致性。",
-			},
+			ID:           uuid.NewString(),
+			Company:      "示例公司",
+			Role:         "前端工程师",
+			Location:     "上海",
+			StartDate:    "2022-01",
+			EndDate:      "2023-06",
+			Achievements: "<ul><li>负责核心业务系统的前端架构设计与实现。</li><li>推动组件化建设，提升研发效率与一致性。</li></ul>",
 		}},
 		Projects: []models.Project{{
 			ID:          uuid.NewString(),
 			Name:        "AI 简历助手",
 			Role:        "产品 / 前端负责人",
-			Description: "面向求职场景的多版本简历编辑与生成工具。",
-			Highlights:  []string{"支持多文档与分支管理", "提供模板切换与预览导出"},
-			TechStack:   []string{"Vue 3", "Wails", "Go"},
+			Description: "<p>面向求职场景的多版本简历编辑与生成工具。</p>",
+			Highlights:  "<p>支持多文档与分支管理,提供模板切换与预览导出</p>",
 		}},
 		Education: []models.EducationEntry{{
 			ID:        uuid.NewString(),
@@ -164,14 +160,8 @@ func defaultResumeContent(name string) models.ResumeContent {
 			StartDate: "2017-09",
 			EndDate:   "2021-06",
 		}},
-		Skills: []models.SkillGroup{{
-			ID:    uuid.NewString(),
-			Name:  "技术栈",
-			Items: []string{"Vue 3", "JavaScript", "Go", "Wails"},
-		}},
 	}
 }
-
 
 func defaultResumeStyleOptions() models.ResumeStyleOptions {
 	return models.ResumeStyleOptions{

@@ -6,7 +6,6 @@ type ResumeContent struct {
 	Experiences      []Experience      `json:"experiences"`
 	Projects         []Project         `json:"projects"`
 	Education        []EducationEntry  `json:"education"`
-	Skills           []SkillGroup      `json:"skills"`
 	Researches       []ResearchEntry   `json:"researches"`
 	Awards           []AwardEntry      `json:"awards"`
 	Portfolios       []PortfolioEntry  `json:"portfolios"`
@@ -33,13 +32,13 @@ type BasicInfo struct {
 }
 
 type Experience struct {
-	ID           string   `json:"id"`
-	Company      string   `json:"company"`
-	Role         string   `json:"role"`
-	Location     string   `json:"location"`
-	StartDate    string   `json:"startDate"`
-	EndDate      string   `json:"endDate"`
-	Achievements []string `json:"achievements"`
+	ID           string `json:"id"`
+	Company      string `json:"company"`
+	Role         string `json:"role"`
+	Location     string `json:"location"`
+	StartDate    string `json:"startDate"`
+	EndDate      string `json:"endDate"`
+	Achievements string `json:"achievements"`
 }
 
 type ArkLLMReturn struct {
@@ -71,15 +70,14 @@ type ArkUsage struct {
 }
 
 type Project struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Role        string   `json:"role"`
-	StartDate   string   `json:"startDate"`
-	EndDate     string   `json:"endDate"`
-	Description string   `json:"description"`
-	Highlights  []string `json:"highlights"`
-	TechStack   []string `json:"techStack"`
-	Link        string   `json:"link"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Role        string `json:"role"`
+	StartDate   string `json:"startDate"`
+	EndDate     string `json:"endDate"`
+	Description string `json:"description"`
+	Highlights  string `json:"highlights"`
+	Link        string `json:"link"`
 }
 
 type EducationEntry struct {
@@ -126,12 +124,6 @@ type OtherExperience struct {
 	Detail     string `json:"detail"`
 }
 
-type SkillGroup struct {
-	ID    string   `json:"id"`
-	Name  string   `json:"name"`
-	Items []string `json:"items"`
-}
-
 type CustomSection struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
@@ -164,16 +156,16 @@ type ModuleConfigItem struct {
 }
 
 type ResumeStyleOptions struct {
-	OnePageMode  bool     `json:"onePageMode"`
-	ModuleGap    int      `json:"moduleGap"`
-	LineHeight   float64  `json:"lineHeight"`
-	PageMargin   int      `json:"pageMargin"`
-	InfoStyle    string   `json:"infoStyle"`
-	ThemeColor   string   `json:"themeColor"`
-	HeadingStyle string   `json:"headingStyle"`
-	DateFormat   string   `json:"dateFormat"`
-	DateAlign    string   `json:"dateAlign"`
-	FontSize     int      `json:"fontSize"`
+	OnePageMode  bool    `json:"onePageMode"`
+	ModuleGap    int     `json:"moduleGap"`
+	LineHeight   float64 `json:"lineHeight"`
+	PageMargin   int     `json:"pageMargin"`
+	InfoStyle    string  `json:"infoStyle"`
+	ThemeColor   string  `json:"themeColor"`
+	HeadingStyle string  `json:"headingStyle"`
+	DateFormat   string  `json:"dateFormat"`
+	DateAlign    string  `json:"dateAlign"`
+	FontSize     int     `json:"fontSize"`
 }
 
 type Snapshot struct {
@@ -189,14 +181,14 @@ type Snapshot struct {
 }
 
 type DocumentPayload struct {
-	Document      DocumentMeta        `json:"document"`
-	Branches      []ResumeBranch      `json:"branches"`
-	Snapshots     []Snapshot          `json:"snapshots"`
-	CurrentBranch ResumeBranch        `json:"currentBranch"`
-	TemplateID    string              `json:"templateId"`
-	StyleOptions  ResumeStyleOptions  `json:"styleOptions"`
-	ModuleConfig  []ModuleConfigItem  `json:"moduleConfig"`
-	Content       ResumeContent       `json:"content"`
+	Document      DocumentMeta       `json:"document"`
+	Branches      []ResumeBranch     `json:"branches"`
+	Snapshots     []Snapshot         `json:"snapshots"`
+	CurrentBranch ResumeBranch       `json:"currentBranch"`
+	TemplateID    string             `json:"templateId"`
+	StyleOptions  ResumeStyleOptions `json:"styleOptions"`
+	ModuleConfig  []ModuleConfigItem `json:"moduleConfig"`
+	Content       ResumeContent      `json:"content"`
 }
 
 type SaveSnapshotInput struct {

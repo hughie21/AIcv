@@ -32,9 +32,17 @@ func (s *FilesystemStore) Ensure() error {
 			return err
 		}
 	}
+
+	// 确保根目录存在
+	if err := os.MkdirAll(s.root, 0o755); err != nil {
+		return err
+	}
+
 	_, err := os.Stat(s.indexPath())
 	if errors.Is(err, os.ErrNotExist) {
-		return s.writeJSON(s.indexPath(), documentIndex{Documents: []models.DocumentMeta{}})
+		if err := s.writeJSON(s.indexPath(), documentIndex{Documents: []models.DocumentMeta{}}); err != nil {
+			return err
+		}
 	}
 
 	_, err = os.Stat(s.settingPath())
@@ -47,7 +55,7 @@ func (s *FilesystemStore) Ensure() error {
 			return err
 		}
 	}
-	return err
+	return nil
 }
 
 func (s *FilesystemStore) indexPath() string {

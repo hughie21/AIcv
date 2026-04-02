@@ -6,8 +6,18 @@ function cleanText(value) {
   return String(value ?? '').trim()
 }
 
+function cleanEmptyParagraph(text) {
+  // 当文本是空段落<p></p>或者<p><br/></p>时，将其替换为空字符串
+  return text.replace(/<p><\/p>|<p><br><\/p>/g, '')
+}
+
 function cleanList(values) {
   return (Array.isArray(values) ? values : []).map(cleanText).filter(Boolean)
+}
+
+function cleanHtml(html) {
+  if (!html) return ''
+  return cleanEmptyParagraph(html)
 }
 
 function hasAny(entry, keys) {
@@ -18,10 +28,10 @@ function hasAny(entry, keys) {
   })
 }
 
-function cleanEntry(entry, textKeys = [], listKeys = []) {
+function cleanEntry(entry, textKeys = [], htmlKeys = []) {
   const next = { ...(entry || {}) }
   for (const key of textKeys) next[key] = cleanText(next[key])
-  for (const key of listKeys) next[key] = cleanList(next[key])
+  for (const key of htmlKeys) next[key] = cleanHtml(next[key])
   return next
 }
 
@@ -162,30 +172,30 @@ export function getDisplayResume(resume = {}, moduleConfig = []) {
     .filter((item) => hasAny(item, ['company', 'role', 'location', 'startDate', 'endDate', 'achievements']))
 
   const projects = (resume.projects || [])
-    .map((item) => cleanEntry(item, ['name', 'role', 'description', 'startDate','endDate', 'link'], ['highlights', 'techStack']))
-    .filter((item) => hasAny(item, ['name', 'role', 'description', 'startDate','endDate', 'link', 'highlights', 'techStack']))
+    .map((item) => cleanEntry(item, ['name', 'role', 'startDate','endDate', 'link'], ['description', 'highlights']))
+    .filter((item) => hasAny(item, ['name', 'role', 'description', 'startDate','endDate', 'link', 'highlights']))
 
   const education = (resume.education || [])
-    .map((item) => cleanEntry(item, ['school', 'degree', 'major', 'startDate', 'endDate', 'campusExperience']))
+    .map((item) => cleanEntry(item, ['school', 'degree', 'major', 'startDate', 'endDate'], ['campusExperience']))
     .filter((item) => hasAny(item, ['school', 'degree', 'major', 'startDate', 'endDate', 'campusExperience']))
 
   const researches = (resume.researches || [])
-    .map((item) => cleanEntry(item, ['name', 'role', 'department', 'city', 'startDate', 'endDate', 'detail']))
+    .map((item) => cleanEntry(item, ['name', 'role', 'department', 'city', 'startDate', 'endDate'], ['detail']))
     .filter((item) => hasAny(item, ['name', 'role', 'department', 'city', 'startDate', 'endDate', 'detail']))
 
   const awards = (resume.awards || [])
     .map((item) => cleanEntry(item, ['date', 'name']))
-    .filter((item) => hasAny(item, ['date', 'name']))
+    .filter((item) => hasAny(item, ['date', 'name'])) 
 
   const portfolios = (resume.portfolios || [])
-    .map((item) => cleanEntry(item, ['name', 'link', 'detail']))
+    .map((item) => cleanEntry(item, ['name', 'link'], ['detail']))
     .filter((item) => hasAny(item, ['name', 'link', 'detail']))
 
   const otherExperiences = (resume.otherExperiences || [])
-    .map((item) => cleanEntry(item, ['name', 'role', 'department', 'city', 'time', 'detail']))
+    .map((item) => cleanEntry(item, ['name', 'role', 'department', 'city', 'time'], ['detail']))
     .filter((item) => hasAny(item, ['name', 'role', 'department', 'city', 'time', 'detail']))
 
-  const summary = cleanText(resume.summary)
+  const summary = cleanHtml(resume.summary)
 
   const display = {
     basicInfo: isModuleVisible(moduleConfig, 'basicInfo') ? basicInfo : {},

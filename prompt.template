@@ -27,10 +27,7 @@ Github：{{.Resume.BasicInfo.Github}}
   职位：{{.Role}}
   地点：{{.Location}}
   时间：{{.StartDate}} 至 {{.EndDate}}
-  主要成就：
-  {{range .Achievements}}
-  * {{.}}
-  {{end}}
+  主要成就：{{.Achievements}}
 {{end}}
 
 项目经验：
@@ -39,11 +36,7 @@ Github：{{.Resume.BasicInfo.Github}}
   角色：{{.Role}}
   时间：{{.StartDate}} 至 {{.EndDate}}
   项目描述：{{.Description}}
-  项目亮点：
-  {{range .Highlights}}
-  * {{.}}
-  {{end}}
-  技术栈：{{range .TechStack}}{{.}} {{end}}
+  项目亮点：{{.Highlights}}
   项目链接：{{.Link}}
 {{end}}
 
@@ -54,11 +47,6 @@ Github：{{.Resume.BasicInfo.Github}}
   专业：{{.Major}}
   时间：{{.StartDate}} 至 {{.EndDate}}
   校园经历：{{.CampusExperience}}
-{{end}}
-
-技能：
-{{range .Resume.Skills}}
-- {{.Name}}: {{range .Items}}{{.}} {{end}}
 {{end}}
 
 {{if .Resume.Researches}}
@@ -134,7 +122,7 @@ Github：{{.Resume.BasicInfo.Github}}
     'desiredPosition': '期望职位',
     'desiredSalary': '期望薪资'
   },
-  'summary': '个人简介',
+  'summary': '个人简介[富文本]',
   'experiences': [
     {
       'id': '唯一标识',
@@ -143,7 +131,7 @@ Github：{{.Resume.BasicInfo.Github}}
       'location': '工作地点',
       'startDate': '开始日期',
       'endDate': '结束日期',
-      'achievements': ['成就1', '成就2']
+      'achievements': '主要成就[富文本]'
     }
   ],
   'projects': [
@@ -153,9 +141,8 @@ Github：{{.Resume.BasicInfo.Github}}
       'role': '角色',
       'startDate': '开始日期',
       'endDate': '结束日期',
-      'description': '项目描述',
-      'highlights': ['亮点1', '亮点2'],
-      'techStack': ['技术1', '技术2'],
+      'description': '项目描述[富文本]',
+      'highlights': '项目亮点[富文本]',
       'link': '项目链接'
     }
   ],
@@ -167,14 +154,7 @@ Github：{{.Resume.BasicInfo.Github}}
       'major': '专业',
       'startDate': '开始日期',
       'endDate': '结束日期',
-      'campusExperience': '校园经历'
-    }
-  ],
-  'skills': [
-    {
-      'id': '唯一标识',
-      'name': '技能类别',
-      'items': ['技能1', '技能2']
+      'campusExperience': '校园经历[富文本]'
     }
   ],
   'researches': [
@@ -186,7 +166,7 @@ Github：{{.Resume.BasicInfo.Github}}
       'city': '城市',
       'startDate': '开始日期',
       'endDate': '结束日期',
-      'detail': '研究详情'
+      'detail': '研究详情[富文本]'
     }
   ],
   'awards': [
@@ -201,7 +181,7 @@ Github：{{.Resume.BasicInfo.Github}}
       'id': '唯一标识',
       'name': '作品名称',
       'link': '作品链接',
-      'detail': '作品详情'
+      'detail': '作品详情[富文本]'
     }
   ],
   'otherExperiences': [
@@ -212,9 +192,22 @@ Github：{{.Resume.BasicInfo.Github}}
       'department': '部门',
       'city': '城市',
       'time': '时间',
-      'detail': '经历详情'
+      'detail': '经历详情[富文本]'
     }
   ]
 }
 
-请确保输出的JSON格式正确，所有字段都符合上述结构，不要添加任何额外的解释或文本，只输出JSON格式的简历内容，不要输出其它、输出第一个字符为[或者{。
+请确保输出的JSON和HTML文本格式正确，所有字段都符合上述结构，不要添加任何额外的解释或文本，只输出JSON格式的简历内容，不要输出其它、输出第一个字符为[或者{。
+支持的富文本HTML格式如下：
+<p>段落文本</p>
+<em>斜体</em>
+<strong>粗体</strong>
+<del>删除线</del>
+<u>下划线</u>
+<ul>
+  <li>列表项</li>
+</ul>
+<ol>
+  <li>有序列表项</li>
+</ol>
+

@@ -1,4 +1,5 @@
 <script setup>
+import Editor from '../RichEditor.vue'
 const props = defineProps({ modelValue: { type: Array, default: () => [] } })
 const emit = defineEmits(['update:modelValue'])
 
@@ -20,7 +21,10 @@ function updateItem(index, key, value) { const next = clone(); next[index][key] 
           <el-form-item label="所在城市"><el-input :model-value="item.city" @update:model-value="updateItem(index, 'city', $event)" /></el-form-item>
           <el-form-item label="经历时间"><el-input :model-value="item.time" @update:model-value="updateItem(index, 'time', $event)" /></el-form-item>
         </div>
-        <el-form-item label="经历详情"><el-input :model-value="item.detail" type="textarea" :rows="4" @update:model-value="updateItem(index, 'detail', $event)" /></el-form-item>
+        <!-- <el-form-item label="经历详情"><el-input :model-value="item.detail" type="textarea" :rows="4" @update:model-value="updateItem(index, 'detail', $event)" /></el-form-item> -->
+         <el-form-item label="经历详情">
+            <Editor :content="item.detail" @update:content="updateItem(index, 'detail', $event)" />
+         </el-form-item>
         <el-button text type="danger" @click="removeItem(index)">删除该项</el-button>
       </el-collapse-item>
     </el-collapse>

@@ -7,6 +7,7 @@ import { createDefaultModuleConfig } from '../constants/modules'
 import html2canvas from 'html2canvas'
 import JsPDF from 'jspdf'
 
+
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
 }
@@ -339,12 +340,11 @@ export const useAppStore = defineStore('app', () => {
         awards: preserveIds(result.awards, editorDraft.value.awards),
         portfolios: preserveIds(result.portfolios, editorDraft.value.portfolios),
         otherExperiences: preserveIds(result.otherExperiences, editorDraft.value.otherExperiences),
-        skills: preserveIds(result.skills, editorDraft.value.skills)
       }
       contentWithPreservedIds.basicInfo.photo = editorDraft.value.basicInfo.photo
-      console.log(contentWithPreservedIds)  
-      console.log(editorDraft.value)
-      syncDraftBaseline(contentWithPreservedIds)
+      // syncDraftBaseline(contentWithPreservedIds)
+      editorDraft.value = syncExtendedCollections(contentWithPreservedIds)
+      console.log('生成完成', contentWithPreservedIds)
       ElMessage.success('生成完成')
     } catch(error){
       console.error(error)
@@ -368,7 +368,6 @@ export const useAppStore = defineStore('app', () => {
     try {
       Object.assign(appSettings, form)
       const result = await appApi.saveSetting(form)
-      console.log(result)
       ElMessage.success('设置已保存')
     } catch (error) {
       console.error(error)

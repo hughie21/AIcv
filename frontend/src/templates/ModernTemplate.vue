@@ -8,7 +8,6 @@ const props = defineProps({
 })
 
 const contactItems = computed(() => getContactItems(props.resume.basicInfo, props.styleOptions.infoStyle))
-const skills = computed(() => props.resume.skills || [])
 const mainSections = computed(() => [
   { id: 'summary', title: '个人总结', items: props.resume.summary ? [props.resume.summary] : [] },
   { id: 'experiences', title: '工作经历', items: props.resume.experiences || [] },

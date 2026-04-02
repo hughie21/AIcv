@@ -58,15 +58,15 @@ const sections = computed(() => {
     <section v-for="section in sections" :key="section.id" class="resume-section">
       <h2>{{ section.title }}</h2>
 
-      <p v-if="section.id === 'summary'">{{ section.items[0] }}</p>
+      <!-- <p v-if="section.id === 'summary'">{{ section.items[0] }}</p> -->
+      <div class="rich-content" v-if="section.id === 'summary'" v-html="section.items[0]"></div>
 
       <article v-else-if="section.id === 'education'" v-for="item in section.items" :key="item.id" class="resume-entry">
         <div class="resume-entry-header">
           <strong>{{ [item.school, item.major, item.degree].filter(Boolean).join(' - ') }}</strong>
           <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
         </div>
-        <!-- <p v-if="item.degree">{{ item.degree }}</p> -->
-        <p v-if="item.campusExperience">{{ item.campusExperience }}</p>
+         <div class="rich-content" v-if="item.campusExperience" v-html="item.campusExperience"></div>
       </article>
 
       <article v-else-if="section.id === 'experiences'" v-for="item in section.items" :key="item.id + '_experiences'" class="resume-entry">
@@ -75,9 +75,7 @@ const sections = computed(() => {
           <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
         </div>
         <p v-if="item.location" class="muted-text">{{ item.location }}</p>
-        <ul v-if="item.achievements?.length">
-          <li v-for="point in item.achievements" :key="point">{{ point }}</li>
-        </ul>
+        <div class="rich-content" v-if="item.achievements" v-html="item.achievements"></div>
       </article>
 
       <article v-else-if="section.id === 'projects'" v-for="item in section.items" :key="item.id + '_projects'" class="resume-entry">
@@ -85,11 +83,9 @@ const sections = computed(() => {
           <strong>{{ [item.name, item.role].filter(Boolean).join(' - ') }}</strong>
           <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat)}}</span>
         </div>
-        <p v-if="item.description">{{ item.description }}</p>
+        <div class="rich-content" v-if="item.description" v-html="item.description"></div>
         <p v-if="item.link" class="muted-text">{{ item.link }}</p>
-        <ul v-if="item.highlights?.length">
-          <li v-for="point in item.highlights" :key="point">{{ point }}</li>
-        </ul>
+        <div class="rich-content" v-if="item.highlights" v-html="item.highlights"></div>
       </article>
 
       <article v-else-if="section.id === 'researches'" v-for="item in section.items" :key="item.id + '_researches'" class="resume-entry">
@@ -98,7 +94,8 @@ const sections = computed(() => {
           <span>{{ formatDateRange(item.startDate, item.endDate, styleOptions.dateFormat) }}</span>
         </div>
         <p v-if="[item.department, item.city].filter(Boolean).length" class="muted-text">{{ [item.department, item.city].filter(Boolean).join(' · ') }}</p>
-        <p v-if="item.detail">{{ item.detail }}</p>
+        <!-- <p v-if="item.detail">{{ item.detail }}</p> -->
+         <div class="rich-content" v-if="item.detail" v-html="item.detail"></div>
       </article>
 
       <article v-else-if="section.id === 'awards'" v-for="item in section.items" :key="item.id + '_awards'" class="resume-entry resume-entry--tight">
@@ -113,7 +110,8 @@ const sections = computed(() => {
           <strong>{{ item.name }}</strong>
           <span v-if="item.link">{{ item.link }}</span>
         </div>
-        <p v-if="item.detail">{{ item.detail }}</p>
+        <!-- <p v-if="item.detail">{{ item.detail }}</p> -->
+         <div class="rich-content" v-if="item.detail" v-html="item.detail"></div>
       </article>
 
       <article v-else-if="section.id === 'otherExperiences'" v-for="item in section.items" :key="item.id + '_otherExperiences'" class="resume-entry">
@@ -122,7 +120,8 @@ const sections = computed(() => {
           <span>{{ item.time }}</span>
         </div>
         <p v-if="[item.department, item.city].filter(Boolean).length" class="muted-text">{{ [item.department, item.city].filter(Boolean).join(' · ') }}</p>
-        <p v-if="item.detail">{{ item.detail }}</p>
+        <!-- <p v-if="item.detail">{{ item.detail }}</p> -->
+         <div class="rich-content" v-if="item.detail" v-html="item.detail"></div>
       </article>
     </section>
   </div>
