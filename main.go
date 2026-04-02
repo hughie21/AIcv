@@ -19,8 +19,8 @@ func main() {
 
 	err := wails.Run(&options.App{
 		Title:            "AI Resume Builder",
-		Width:            1600,
-		Height:           980,
+		Width:            1280,
+		Height:           760,
 		MinWidth:         1280,
 		MinHeight:        760,
 		AssetServer:      &assetserver.Options{Assets: assets},

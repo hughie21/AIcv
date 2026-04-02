@@ -569,3 +569,8 @@ select {
 .rich-content p{
   margin-bottom: 1px;
 }
+
+.rich-content ul, ol {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}

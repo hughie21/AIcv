@@ -10,16 +10,20 @@ const props = defineProps({
 const contactItems = computed(() => getContactItems(props.resume.basicInfo, props.styleOptions.infoStyle));
 const otherItems = computed(() => getOtherItems(props.resume.basicInfo, props.styleOptions.infoStyle));
 const sections = computed(() => {
+  const moduleLabels = {}
+  props.resume.orderedModules?.forEach(module => {
+    moduleLabels[module.id] = module.label
+  })
   const map = {
     basicInfo: null,
-    summary: { id: 'summary', title: '个人总结', items: props.resume.summary ? [props.resume.summary] : [] },
-    education: { id: 'education', title: '教育经历', items: props.resume.education || [] },
-    experiences: { id: 'experiences', title: '工作经历', items: props.resume.experiences || [] },
-    projects: { id: 'projects', title: '项目经历', items: props.resume.projects || [] },
-    researches: { id: 'researches', title: '研究经历', items: props.resume.researches || [] },
-    awards: { id: 'awards', title: '荣誉奖项', items: props.resume.awards || [] },
-    portfolios: { id: 'portfolios', title: '作品集', items: props.resume.portfolios || [] },
-    otherExperiences: { id: 'otherExperiences', title: '其他经历', items: props.resume.otherExperiences || [] }
+    summary: { id: 'summary', title: moduleLabels['summary'] || '个人总结', items: props.resume.summary ? [props.resume.summary] : [] },
+    education: { id: 'education', title: moduleLabels['education'] || '教育经历', items: props.resume.education || [] },
+    experiences: { id: 'experiences', title: moduleLabels['experiences'] || '工作经历', items: props.resume.experiences || [] },
+    projects: { id: 'projects', title: moduleLabels['projects'] || '项目经历', items: props.resume.projects || [] },
+    researches: { id: 'researches', title: moduleLabels['researches'] || '研究经历', items: props.resume.researches || [] },
+    awards: { id: 'awards', title: moduleLabels['awards'] || '荣誉奖项', items: props.resume.awards || [] },
+    portfolios: { id: 'portfolios', title: moduleLabels['portfolios'] || '作品集', items: props.resume.portfolios || [] },
+    otherExperiences: { id: 'otherExperiences', title: moduleLabels['otherExperiences'] || '其他经历', items: props.resume.otherExperiences || [] }
   }
   return (props.resume.orderedModules || []).map((item) => map[item.id]).filter((item) => item?.items?.length)
 })

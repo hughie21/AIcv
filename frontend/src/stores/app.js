@@ -6,7 +6,7 @@ import { templateOptions } from '../constants/templates'
 import { createDefaultModuleConfig } from '../constants/modules'
 import html2canvas from 'html2canvas'
 import JsPDF from 'jspdf'
-
+import { EventsOn } from '../../wailsjs/runtime/runtime'
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
